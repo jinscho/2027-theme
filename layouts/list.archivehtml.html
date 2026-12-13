@@ -7,6 +7,7 @@
 {{- $years := slice -}}{{- range $groups }}{{ $years = $years | append .Key }}{{ end -}}
 {{- $cats := slice -}}
 {{- with .Site.GetPage "/categories" }}{{ range sort .Pages "Title" }}{{ $cats = $cats | append .Title }}{{ end }}{{ end -}}
+{{- $cats = $cats | uniq -}}{{/* two category pages can share a title, e.g. "Film + TV" */}}
 <main id="main" class="wrap">
   <header class="page-head"><h1>Archive</h1></header>
   <div class="archive-tools">
