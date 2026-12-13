@@ -1,0 +1,8 @@
+{{/* Older posts on the left, newer on the right (Jeffrey, 2026-12-13). */}}
+{{ $p := .Paginator }}
+{{ if or $p.HasPrev $p.HasNext }}
+<nav class="pager" aria-label="More posts">
+  {{- with $p.Next }}<a class="pill" href="{{ .URL }}" rel="next">← Older posts</a>{{ end -}}
+  {{- with $p.Prev }}<a class="pill" href="{{ .URL }}" rel="prev">Newer posts →</a>{{ end -}}
+</nav>
+{{ end }}

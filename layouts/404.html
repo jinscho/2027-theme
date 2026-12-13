@@ -1,0 +1,15 @@
+{{ define "main" }}
+<main id="main" class="wrap">
+  <section class="lost" aria-labelledby="lost-title">
+    <p class="big404" aria-hidden="true">404</p>
+    <h1 id="lost-title">This page wandered off.</h1>
+    <p class="lost-sub">Perhaps it never existed to begin with. Do any of us really exist?</p>
+    <p class="lost-actions"><a class="pill" href="{{ .Site.BaseURL }}">Back to the home page</a> <a class="pill" href="{{ "archive/" | relURL }}">Browse the archive</a></p>
+    <form class="search" role="search" action="{{ "archive/" | relURL }}">
+      <label class="vh" for="q404">Search posts</label>
+      <input id="q404" type="search" name="q" placeholder="Or search for what you were after">
+      <button type="submit">Search</button>
+    </form>
+  </section>
+</main>
+{{ end }}

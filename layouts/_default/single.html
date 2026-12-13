@@ -1,0 +1,10 @@
+{{/* Standalone pages: About, Newsletter, Now, etc. No date, no Thanks note, no pager. */}}
+{{ define "main" }}
+<main id="main" class="wrap">
+  <article class="h-entry">
+    {{ with .Title }}<header class="page-head"><h1 class="p-name">{{ . }}</h1></header>{{ end }}
+    <div class="e-content page-body">{{ .Content }}</div>
+    {{ partial "author-card.html" . }}
+  </article>
+</main>
+{{ end }}

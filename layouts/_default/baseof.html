@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="{{ with .Site.LanguageCode }}{{ . }}{{ else }}en{{ end }}">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body class="{{ block "bodyclass" . }}{{ end }}">
+<a class="skip" href="#main">Skip to content</a>
+{{ partial "header.html" . }}
+{{ block "main" . }}{{ end }}
+{{ partial "footer.html" . }}
+{{ range .Site.Params.plugins_js }}
+<script src="{{ . }}"></script>
+{{ end }}
+{{ partial "custom_footer.html" . }}
+</body>
+</html>

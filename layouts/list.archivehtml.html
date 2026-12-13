@@ -1,0 +1,45 @@
+{{/* /archive/: search, then Category + Year dropdowns that filter the full list together.
+     Every post is on the page, grouped by year. Rows carry data-year and data-cats for archive.js.
+     Search reads Micro.blog's /archive/index.json (full text of every post). */}}
+{{ define "main" }}
+{{- $posts := where .Site.RegularPages.ByDate.Reverse "Type" "post" -}}
+{{- $groups := $posts.GroupByDate "2006" -}}
+{{- $years := slice -}}{{- range $groups }}{{ $years = $years | append .Key }}{{ end -}}
+{{- $cats := slice -}}
+{{- with .Site.GetPage "/categories" }}{{ range sort .Pages "Title" }}{{ $cats = $cats | append .Title }}{{ end }}{{ end -}}
+<main id="main" class="wrap">
+  <header class="page-head"><h1>Archive</h1></header>
+  <div class="archive-tools">
+    <div>
+      <form class="search" role="search" id="archive-search" action="{{ "archive/" | relURL }}" data-index="{{ "archive/index.json" | relURL }}">
+        <label class="vh" for="q">Search posts</label>
+        <input id="q" type="search" name="q" placeholder="Search posts">
+        <button type="submit">Search</button>
+      </form>
+      <section class="results" id="results" aria-live="polite" hidden>
+        <p class="label" id="results-label"></p>
+        <ol class="rows" id="results-list"></ol>
+      </section>
+    </div>
+    {{ if $cats }}{{ partial "select.html" (dict "id" "cat-select" "name" "category" "label" "Category" "all" "All categories" "options" $cats) }}{{ end }}
+    {{ partial "select.html" (dict "id" "year-select" "name" "year" "label" "Year" "all" "All years" "options" $years) }}
+    <p class="filter-status" id="filter-status" aria-live="polite"></p>
+  </div>
+  <div class="h-feed">
+    <p class="no-match" id="no-match" hidden>No posts match. Try another category or year.</p>
+    {{ range $groups }}
+    <section class="year" id="y{{ .Key }}" aria-labelledby="h{{ .Key }}">
+      <h2 id="h{{ .Key }}">{{ .Key }} <span>{{ len .Pages }} {{ if eq (len .Pages) 1 }}post{{ else }}posts{{ end }}</span></h2>
+      <ol class="rows">
+        {{- range .Pages }}
+        {{- $c := slice }}{{ range .GetTerms "categories" }}{{ $c = $c | append .Title }}{{ end }}
+        {{- $sum := trim (.Summary | plainify | htmlUnescape | replaceRE `\s+` " ") " " | truncate 100 }}
+        <li class="h-entry" data-year="{{ .Date.Format "2006" }}" data-cats="{{ delimit $c "|" }}"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "Jan 2" }}</time><a class="u-url" href="{{ .Permalink }}">{{ with .Title }}<b class="p-name">{{ . }}</b> <span>{{ $sum }}</span>{{ else }}{{ $sum }}{{ end }}</a></li>
+        {{- end }}
+      </ol>
+    </section>
+    {{ end }}
+  </div>
+</main>
+<script src="{{ "inscho/archive.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
+{{ end }}

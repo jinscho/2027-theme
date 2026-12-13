@@ -1,0 +1,9 @@
+{{ define "main" }}
+<main id="main" class="wrap">
+  <div class="stream h-feed">
+    {{ $paginator := .Paginate (where .Site.RegularPages.ByDate.Reverse "Type" "post") }}
+    {{ range $paginator.Pages }}{{ partial "post-item.html" . }}{{ end }}
+  </div>
+  {{ partial "pager.html" . }}
+</main>
+{{ end }}

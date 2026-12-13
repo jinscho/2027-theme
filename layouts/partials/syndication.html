@@ -1,0 +1,3 @@
+{{/* Hidden link to the Bluesky crosspost (an at:// address). IndieWeb parsers read it,
+     and replies.js uses it to fetch likes, reposts and Bluesky replies. */}}
+{{ with .Params.bluesky }}{{ with .url }}<a class="u-syndication" {{ printf "href=%q" . | safeHTMLAttr }} hidden>Also on Bluesky</a>{{ end }}{{ end }}

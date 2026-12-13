@@ -1,0 +1,19 @@
+{{ define "main" }}
+<main id="main" class="wrap">
+  <article class="h-entry" data-author="{{ .Site.Params.author.username }}">
+    <header class="post-head">
+      {{ with .Title }}<h1 class="p-name">{{ . }}</h1>{{ end }}
+      <a class="u-url" href="{{ .Permalink }}"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "January 2, 2006" }}</time></a>
+      {{ with .Params.audio }}<script src="https://micro.blog/narration.js?url={{ . }}"></script>{{ end }}
+    </header>
+    <div class="e-content">{{ .Content }}</div>
+    {{ partial "syndication.html" . }}
+    <aside class="thanks"><p>Thanks for reading. If you’d like to share your thoughts you can
+      {{- if templates.Exists "partials/reply-by-email.html" }} {{ partial "reply-by-email.html" . }} or{{ end }} hit me up on <a href="https://bsky.app/profile/inscho.org">Bluesky</a>.</p></aside>
+    {{/* replies.js adds the Replies section here (Micro.blog, Bluesky, Fediverse, Web).
+         Do not also load Micro.blog's conversation.js: replies would show twice. */}}
+    {{ partial "author-card.html" . }}
+  </article>
+</main>
+<script src="{{ "inscho/replies.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
+{{ end }}

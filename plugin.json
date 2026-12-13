@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "title": "Inscho.org theme",
+  "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse.",
+  "fields": [
+    {
+      "field": "params.inscho_blue_light",
+      "label": "Link and title blue (light mode). Keep it at least 4.5:1 against #f5f5f7.",
+      "type": "color"
+    },
+    {
+      "field": "params.inscho_blue_dark",
+      "label": "Link and title blue (dark mode). Keep it at least 4.5:1 against black.",
+      "type": "color"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{{/* Category pages (and any other list). Every post in the category, newest first. */}}
+{{ define "main" }}
+<main id="main" class="wrap">
+  <header class="page-head"><h1>{{ .Title }}</h1></header>
+  {{ with .Content }}<div class="e-content category-intro">{{ . }}</div>{{ end }}
+  <div class="stream h-feed list-stream">
+    {{ if .Site.Params.paginate_categories }}
+      {{ range (.Paginate (where .Pages.ByDate.Reverse "Type" "post")).Pages }}{{ partial "post-item.html" . }}{{ end }}
+    {{ else }}
+      {{ range where .Pages.ByDate.Reverse "Type" "post" }}{{ partial "post-item.html" . }}{{ end }}
+    {{ end }}
+  </div>
+  {{ if .Site.Params.paginate_categories }}{{ partial "pager.html" . }}{{ end }}
+</main>
+{{ end }}

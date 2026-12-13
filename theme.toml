@@ -1,0 +1,8 @@
+name = "Inscho.org"
+license = "MIT"
+description = "Inscho.org 2027 theme plug-in for Micro.blog"
+min_version = "0.117.0"
+
+[author]
+  name = "Jeffrey Inscho"
+  homepage = "https://inscho.org/"

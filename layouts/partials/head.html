@@ -1,0 +1,36 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{/* Pre-paint: apply a saved light/dark choice before first render, so the page never flashes. */}}
+<script>(function(){var r=document.documentElement;r.classList.add('js');try{var t=localStorage.getItem('inscho-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);}catch(e){}})();</script>
+{{- $title := .Site.Title -}}
+{{- if .IsHome -}}{{- $title = .Site.Title -}}
+{{- else if .Title -}}{{- $title = printf "%s · %s" .Title .Site.Title -}}
+{{- else if eq .Type "post" -}}{{- $title = printf "%s · %s" (.Date.Format "January 2, 2006") .Site.Title -}}
+{{- end }}
+<title>{{ $title }}</title>
+{{- $desc := "" -}}
+{{- if and (not .IsHome) .IsPage -}}{{- $desc = .Summary | plainify | htmlUnescape | truncate 160 -}}{{- end -}}
+{{- if not $desc -}}{{- $desc = .Site.Params.description | plainify | htmlUnescape -}}{{- end }}
+<meta name="description" content="{{ $desc }}">
+<meta name="author" content="{{ .Site.Params.author.name }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ .Site.Title }}">
+<meta property="og:title" content="{{ with .Title }}{{ . }}{{ else }}{{ $title }}{{ end }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:type" content="{{ if and .IsPage (eq .Type "post") }}article{{ else }}website{{ end }}">
+{{- $img := "" -}}
+{{- with .Params.photos }}{{ $img = index . 0 }}{{ end -}}
+{{- if not $img }}{{ with .Params.photos_with_metadata }}{{ $img = (index . 0).url }}{{ end }}{{ end -}}
+{{- if $img }}
+<meta property="og:image" content="{{ $img }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- else }}
+<meta name="twitter:card" content="summary">
+{{- end }}
+<link rel="stylesheet" href="{{ "inscho/site.css" | relURL }}?{{ .Site.Params.theme_seconds }}">
+{{ partial "accent.html" . }}
+{{/* Micro.blog's own head: feeds, IndieAuth, webmention, Custom CSS, other plug-ins. */}}
+{{ partial "microblog_head.html" . }}
+<script src="{{ "inscho/theme.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
+<script src="{{ "inscho/lightbox.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>

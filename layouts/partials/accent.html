@@ -1,0 +1,13 @@
+{{/* The one blue, from the plug-in settings (Plug-ins > Inscho.org theme > Settings).
+     Only 6-digit hex colors are accepted; anything else keeps the default from site.css. */}}
+{{- $light := .Site.Params.inscho_blue_light | default "" | lower -}}
+{{- $dark := .Site.Params.inscho_blue_dark | default "" | lower -}}
+{{- $ok := "^#[0-9a-f]{6}$" -}}
+{{- $l := cond (findRE $ok $light | len | eq 1) $light "" -}}
+{{- $d := cond (findRE $ok $dark | len | eq 1) $dark "" -}}
+{{- if or $l $d }}
+<style>
+{{- with $l }}:root{--blue:{{ . | safeCSS }}}{{ end -}}
+{{- with $d }}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:{{ . | safeCSS }}}}:root[data-theme="dark"]{--blue:{{ . | safeCSS }}}{{ end -}}
+</style>
+{{- end }}

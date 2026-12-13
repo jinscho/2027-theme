@@ -1,0 +1,27 @@
+{{/* /photos/: square grid of the first photo from every post, newest first, with a Year filter.
+     Tiles link to their post (no lightbox here). Thumbnails come from Micro.blog's resizer
+     (micro.blog/photos/<width>/<url>) so the page doesn't load 1,000+ full-size images;
+     all but the first row or two lazy-load. Year = the post's date, not the photo's EXIF. */}}
+{{ define "bodyclass" }}page-photos{{ end }}
+{{ define "main" }}
+{{- $tiles := slice -}}
+{{- range where .Site.RegularPages.ByDate.Reverse "Type" "post" -}}
+  {{- $src := "" -}}{{- $alt := "" -}}
+  {{- with .Params.photos_with_metadata -}}{{- $first := index . 0 -}}{{- $src = $first.url -}}{{- $alt = $first.alt | default "" -}}
+  {{- else -}}{{- with .Params.photos -}}{{- $src = index . 0 -}}{{- end -}}{{- end -}}
+  {{- if $src -}}{{- $tiles = $tiles | append (dict "src" $src "alt" $alt "url" .Permalink "date" .Date) -}}{{- end -}}
+{{- end -}}
+{{- $years := slice -}}
+{{- range $tiles }}{{ $y := .date.Format "2006" }}{{ if not (in $years $y) }}{{ $years = $years | append $y }}{{ end }}{{ end -}}
+<main id="main" class="wrap wide">
+  <header class="page-head"><h1>Photos</h1></header>
+  <div class="photo-filter">{{ partial "select.html" (dict "id" "photo-year" "name" "year" "label" "Year" "all" "All years" "options" $years) }}</div>
+  <p class="vh" id="photo-count" aria-live="polite"></p>
+  <ul class="photo-grid">
+    {{- range $i, $t := $tiles }}
+    <li data-year="{{ $t.date.Format "2006" }}"><a class="tile-photo" href="{{ $t.url }}" aria-label="Photo post from {{ $t.date.Format "January 2, 2006" }}"><img src="https://micro.blog/photos/600/{{ $t.src | urlquery }}" alt="{{ $t.alt }}" width="300" height="300" loading="{{ if lt $i 8 }}eager{{ else }}lazy{{ end }}" decoding="async"></a></li>
+    {{- end }}
+  </ul>
+</main>
+<script src="{{ "inscho/photos.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
+{{ end }}

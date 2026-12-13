@@ -1,0 +1,16 @@
+{{/* A reply Jeffrey posted to someone else (Micro.blog's replies section). */}}
+{{ define "main" }}
+<main id="main" class="wrap">
+  <article class="h-entry">
+    <header class="post-head">
+      <a class="u-url" href="{{ .Permalink }}"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "January 2, 2006" }}</time></a>
+    </header>
+    {{ with .Params.reply_to_url }}
+    <p class="in-reply-to">Replying to
+      <a class="u-in-reply-to" href="{{ . }}">{{ if eq $.Params.reply_to_hostname "micro.blog" }}@{{ $.Params.reply_to_username }}{{ else }}{{ $.Params.reply_to_hostname }}{{ end }}</a></p>
+    {{ end }}
+    <div class="e-content">{{ .Content }}</div>
+    {{ partial "author-card.html" . }}
+  </article>
+</main>
+{{ end }}
