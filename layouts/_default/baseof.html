@@ -11,6 +11,7 @@
 {{ range .Site.Params.plugins_js }}
 <script src="{{ . }}"></script>
 {{ end }}
-{{ partial "custom_footer.html" . }}
+{{/* Micro.blog fills custom_footer.html (e.g. footer text from settings); the theme must not override it. */}}
+{{ if templates.Exists "partials/custom_footer.html" }}{{ partial "custom_footer.html" . }}{{ end }}
 </body>
 </html>
