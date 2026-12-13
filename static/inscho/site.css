@@ -4,12 +4,12 @@
 
 /* ---------- tokens ---------- */
 :root{
-  --bg:#f5f5f7; --card:#fff; --fg:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7;
+  --bg:#f6f1e6; --card:#fcf9f2; --fg:#1b1a17; --muted:#68635a; --line:#ded6c6;   /* cream */
   --blue:#0066cc;              /* the one blue: links, titles, pills, buttons, focus.
-                                  5.1:1 on bg, 5.6:1 on cards, 3.0:1 against body text */
+                                  4.9:1 on bg, 5.3:1 on cards, 3.1:1 against body text */
   --on-blue:#fff;              /* text on a blue button */
-  --cell:rgba(0,0,0,.07);
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);
+  --cell:rgba(60,45,20,.07);
+  --shadow:0 1px 2px rgba(60,45,20,.05),0 8px 28px rgba(60,45,20,.07);
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
   --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
   --measure:40rem; --wide:62rem;
@@ -18,15 +18,15 @@
 /* dark: follows the system unless the visitor picked light with the toggle */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#000; --card:#1c1c1e; --fg:#f5f5f7; --muted:#a1a1a6; --line:#2c2c2e;
-    --blue:#2a8cf0; --on-blue:#000;
-    --cell:rgba(255,255,255,.09); --shadow:none; color-scheme:dark;
+    --bg:#16191e; --card:#1c2026; --fg:#f2f3f5; --muted:#a0a7b2; --line:#2e343d;   /* deep slate */
+    --blue:#2a8cf0; --on-blue:#000;   /* 5.1:1 on bg, 4.8:1 on cards, 3.1:1 against body text */
+    --cell:rgba(255,255,255,.08); --shadow:none; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#000; --card:#1c1c1e; --fg:#f5f5f7; --muted:#a1a1a6; --line:#2c2c2e;
-  --blue:#2a8cf0; --on-blue:#000;
-  --cell:rgba(255,255,255,.09); --shadow:none; color-scheme:dark;
+  --bg:#16191e; --card:#1c2026; --fg:#f2f3f5; --muted:#a0a7b2; --line:#2e343d;   /* deep slate */
+  --blue:#2a8cf0; --on-blue:#000;   /* 5.1:1 on bg, 4.8:1 on cards, 3.1:1 against body text */
+  --cell:rgba(255,255,255,.08); --shadow:none; color-scheme:dark;
 }
 
 /* ---------- base ---------- */
@@ -195,7 +195,7 @@ label.label{display:block}
 /* ---------- photos: Micro.blog's built-in lightbox opens post photos that aren't links ---------- */
 .e-content img{cursor:zoom-in}
 .e-content a img{cursor:pointer}
-body #microblog_lightbox{background-color:#000}   /* solid, so the header and post don't show through */
+body #microblog_lightbox{background-color:#16191e}   /* solid deep slate (the dark background) in both modes, so the header and post don't show through */
 footer.site-foot p + p{margin-top:.4rem}
 
 /* ---------- replies (conversation) ---------- */
