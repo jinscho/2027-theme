@@ -31,7 +31,7 @@
 
 /* ---------- base ---------- */
 *{box-sizing:border-box}
-html{scroll-padding-top:4.5rem}
+html{scroll-padding-top:5.5rem}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.5 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 img{max-width:100%;height:auto}
@@ -47,7 +47,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-h
 
 /* ---------- header ---------- */
 .site{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
-.bar{max-width:var(--wide);margin:0 auto;padding:.6rem 1.25rem;display:flex;align-items:center;gap:1rem}
+.bar{max-width:var(--wide);margin:0 auto;padding:.85rem 1.25rem;display:flex;align-items:center;gap:1rem}
 .brand{display:flex;align-items:center;gap:.6rem;color:var(--fg);font-weight:600;margin-right:auto}
 .brand:hover{text-decoration:none}
 .avatar{width:32px;height:32px;border-radius:50%;flex:none;background:var(--cell);display:grid;place-items:center;font:600 .75rem/1 var(--sans);color:var(--muted);overflow:hidden}
@@ -66,13 +66,15 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-h
 .nav-toggle{display:none}
 
 @media (max-width:44rem){
+  /* more breathing room on phones: taller bar, a little more air between the two buttons */
+  .bar{padding:1rem 1.25rem;gap:1.25rem}
   .nav-toggle{display:grid}
   .nav-toggle .x{display:none}
   .site.open .nav-toggle .x{display:block}
   .site.open .nav-toggle .bars{display:none}
   .brand,.icon-btn{position:relative;z-index:2}
   /* full-screen overlay: the nav fills the viewport behind the header row */
-  .js .site nav{display:none;position:fixed;inset:0;z-index:1;overflow-y:auto;background:var(--bg);padding:5rem 1.25rem 2rem}
+  .js .site nav{display:none;position:fixed;inset:0;z-index:1;overflow-y:auto;background:var(--bg);padding:5.5rem 1.25rem 2rem}
   .js .site.open nav{display:block}
   .site.open{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg);border-bottom-color:transparent} /* backdrop-filter would trap the fixed overlay inside the header */
   .menu{flex-direction:column;align-items:stretch;gap:0;padding:0;margin:0 auto;max-width:var(--measure)}
