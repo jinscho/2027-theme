@@ -195,6 +195,7 @@ label.label{display:block}
 /* ---------- photos: Micro.blog's built-in lightbox opens post photos that aren't links ---------- */
 .e-content img{cursor:zoom-in}
 .e-content a img{cursor:pointer}
+body #microblog_lightbox{background-color:#000}   /* solid, so the header and post don't show through */
 footer.site-foot p + p{margin-top:.4rem}
 
 /* ---------- replies (conversation) ---------- */
