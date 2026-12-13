@@ -65,7 +65,7 @@
     })));
 
   const fromBluesky = m
-    ? get('https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?depth=1&parentHeight=0&uri=' +
+    ? get('https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?depth=10&parentHeight=0&uri=' +
         encodeURIComponent('at://' + m[1] + '/app.bsky.feed.post/' + m[2]))
     : Promise.reject();
 
@@ -74,9 +74,24 @@
     const thread = bs.status === 'fulfilled' ? bs.value.thread : null;
     const post = thread && thread.post;
 
+    /* A long post crossposts to Bluesky as a thread: the root plus the author's own replies
+       that continue it. Those parts repeat the post, so they are not replies. Walk that chain;
+       replies from others to any part of it count as replies to the post. */
+    const isPost = (r) => r && r.$type === 'app.bsky.feed.defs#threadViewPost' && r.post && r.post.record;
+    const rootDid = post && post.author && post.author.did;
+    const parts = new Set(), direct = [];
+    (function walk(node) {
+      for (const r of node.replies || []) {
+        if (!isPost(r)) continue;
+        if (r.post.author.did === rootDid) { parts.add(rkeyOf(r.post.uri)); walk(r); }
+        else direct.push(r);
+      }
+    })(thread || {});
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].source === 'Bluesky' && parts.has(rkeyOf(items[i].url))) items.splice(i, 1);
+
     /* add Bluesky replies Micro.blog didn't have (or all of them, if its feed was unreadable) */
     const seen = new Set(items.filter(i => i.source === 'Bluesky').map(i => rkeyOf(i.url)));
-    for (const r of (thread && thread.replies) || []) {
+    for (const r of direct) {
       if (r.$type !== 'app.bsky.feed.defs#threadViewPost' || !r.post || !r.post.record || !r.post.record.text) continue;
       if (seen.has(rkeyOf(r.post.uri))) continue;
       const a = r.post.author;
