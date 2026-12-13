@@ -1,7 +1,7 @@
 # Inscho.org theme (Micro.blog plug-in)
 
 The 2027 design for inscho.org: system sans, one blue, light/dark with a header toggle,
-filterable Archive and Photos, a photo lightbox, and replies from Micro.blog, Bluesky and the fediverse.
+filterable Archive and Photos, and replies from Micro.blog, Bluesky and the fediverse.
 No build step, no third-party scripts beyond Micro.blog and Bluesky's public API.
 
 ## Install (test blog first)

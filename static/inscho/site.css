@@ -192,24 +192,10 @@ label.label{display:block}
 .no-match{margin-top:3rem;color:var(--muted)}
 .year[hidden],.rows li[hidden]{display:none}
 
-/* ---------- lightbox ---------- */
-.e-content .photo,.e-content img{cursor:zoom-in}
-.lightbox{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(0,0,0,.94);color:#f5f5f7;overflow:hidden}
-.lightbox::backdrop{background:rgba(0,0,0,.94)}
-.lb-stage{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:3.5rem 1rem 4rem}
-.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
-.lb-placeholder{width:min(90vw,calc((100vh - 8rem) * 4 / 3));aspect-ratio:4/3;border-radius:6px;background:#2c2c2e;color:#a1a1a6;display:grid;place-items:center}
-.lb-btn{position:absolute;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#f5f5f7;cursor:pointer}
-.lb-btn:hover{background:rgba(255,255,255,.22)}
-.lb-btn svg{width:22px;height:22px}
-.lb-close{top:.75rem;right:.75rem}
-.lb-prev{left:.75rem;top:50%;transform:translateY(-50%)}
-.lb-next{right:.75rem;top:50%;transform:translateY(-50%)}
-.lightbox.single .lb-prev,.lightbox.single .lb-next{display:none}
-.lb-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:1.5rem;padding:1rem;font-size:.9rem;color:#a1a1a6}
-.lb-post{color:#f5f5f7}
-.lightbox :focus-visible{outline:3px solid #2a8cf0;outline-offset:2px}
-@media (max-width:44rem){.lb-prev,.lb-next{top:auto;bottom:.5rem;transform:none}.lb-stage{padding:3.5rem .5rem 4.5rem}}
+/* ---------- photos: Micro.blog's built-in lightbox opens post photos that aren't links ---------- */
+.e-content img{cursor:zoom-in}
+.e-content a img{cursor:pointer}
+body #microblog_lightbox{background-color:#000}   /* solid, so the header and post don't show through */
 footer.site-foot p + p{margin-top:.4rem}
 
 /* ---------- replies (conversation) ---------- */
