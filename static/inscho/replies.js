@@ -112,7 +112,7 @@
 
     const sec = el('section', 'replies');
     sec.setAttribute('aria-labelledby', 'replies-h');
-    const h = el('h2', null, 'Replies'); h.id = 'replies-h'; sec.append(h);
+    const h = el('h2', null, 'Replies & Likes'); h.id = 'replies-h'; sec.append(h);
 
     if (likes || reposts) {
       const bits = [];
