@@ -6,7 +6,7 @@ No build step, no third-party scripts beyond Micro.blog and Bluesky's public API
 
 ## Install (test blog first)
 1. Design → Theme: pick **Blank**. Set Hugo version to **0.158**.
-2. Plug-ins → Find Plug-ins → New Plug-in → Clone URL: this repo's `.git` URL.
+2. Plug-ins → Find Plug-ins → New Plug-in → Clone URL: `https://github.com/jinscho/2027-theme.git`
 3. Plug-in settings: the two blues (defaults #0066cc light, #2a8cf0 dark).
 4. Uninstall the "Photos page" plug-in if present: it also provides `list.photoshtml.html`.
 5. Leave the custom theme layer empty, except `rss.xml`, `list.json`, `index.json` (keep those as they are).
