@@ -2,7 +2,8 @@
 
 The 2027 design for inscho.org: system sans, one blue, light/dark with a header toggle,
 filterable Archive and Photos, and replies from Micro.blog, Bluesky and the fediverse.
-No build step, no third-party scripts beyond Micro.blog and Bluesky's public API.
+No build step, no third-party scripts. Browser calls go only to Micro.blog, Bluesky's public API,
+ListenBrainz's public API and the Cover Art Archive.
 
 ## Install (test blog first)
 1. Design → Theme: pick **Blank**. Set Hugo version to **0.158**.
@@ -10,6 +11,13 @@ No build step, no third-party scripts beyond Micro.blog and Bluesky's public API
 3. Plug-in settings: the two blues (defaults #0066cc light, #2a8cf0 dark).
 4. Uninstall the "Photos page" plug-in if present: it also provides `list.photoshtml.html`.
 5. Leave the custom theme layer empty, except `rss.xml`, `list.json`, `index.json` (keep those as they are).
+
+## Listening (ListenBrainz)
+- Plug-in setting **ListenBrainz username** (default `jinscho`; blank turns it off).
+- The band above the footer shows "Now playing" or "Last played" with album art, and links to `/listening/`.
+- `/listening/` is a normal page (Design → Pages, URL `listening`) whose text ends with
+  `<div id="listening"></div>`. `static/inscho/listening.js` fills it with top artists, top tracks
+  (this week / month / year) and recent plays. No API key: ListenBrainz's read endpoints are public.
 
 ## Files
 | Path | What |
@@ -25,6 +33,7 @@ No build step, no third-party scripts beyond Micro.blog and Bluesky's public API
 | `layouts/reply/single.html` | Replies Jeffrey posts to others |
 | `layouts/list.archivehtml.html` | `/archive/`: search + Category/Year filters |
 | `layouts/list.photoshtml.html` | `/photos/`: grid + Year filter |
+| `layouts/partials/footer.html` | Listening band (hidden until it has data) + footer |
 | `layouts/404.html` | Not found page |
 | `static/inscho/*.css, *.js` | Styles and small vanilla scripts |
 
