@@ -17,7 +17,7 @@ ListenBrainz's public API, the Cover Art Archive, and Wikidata/Wikimedia Commons
 - The band above the footer shows "Now playing" or "Last played" with album art, and links to `/listening/`.
 - `/listening/` is a normal page (Design → Pages, URL `listening`) whose text ends with
   `<div id="listening"></div>`. `static/inscho/listening.js` fills it with top artists, top tracks
-  (this week / month / year) and recent plays. Artist photos come from Wikidata/Wikimedia Commons
+  (last week / month / year, all time) and recent plays. Artist photos come from Wikidata/Wikimedia Commons
   by MusicBrainz artist ID (cached 30 days in the browser), else the cover of their top album.
   No API key: these read endpoints are public.
 
