@@ -241,8 +241,7 @@
       }
       if (!T || !T.recordings || !T.recordings.length) empty(listT, 'No stats for this period yet.');
       else T.recordings.forEach(function (x, i) { row(listT, String(i + 1), artURL(x, 250), x.track_name, x.artist_name, plays(x.listen_count)); });
-      var upd = (A && A.last_updated) || (T && T.last_updated);
-      note.textContent = upd ? 'Stats updated ' + ago(upd) + ', via ListenBrainz.' : '';
+      note.textContent = '';
     }).catch(function () { if (mine === seq) fail(); });
   }
   RANGES.forEach(function (r) {
