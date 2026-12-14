@@ -3,7 +3,7 @@
 The 2027 design for inscho.org: system sans, one blue, light/dark with a header toggle,
 filterable Archive and Photos, and replies from Micro.blog, Bluesky and the fediverse.
 No build step, no third-party scripts. Browser calls go only to Micro.blog, Bluesky's public API,
-ListenBrainz's public API and the Cover Art Archive.
+ListenBrainz's public API, the Cover Art Archive, and Wikidata/Wikimedia Commons (artist photos).
 
 ## Install (test blog first)
 1. Design → Theme: pick **Blank**. Set Hugo version to **0.158**.
@@ -17,7 +17,9 @@ ListenBrainz's public API and the Cover Art Archive.
 - The band above the footer shows "Now playing" or "Last played" with album art, and links to `/listening/`.
 - `/listening/` is a normal page (Design → Pages, URL `listening`) whose text ends with
   `<div id="listening"></div>`. `static/inscho/listening.js` fills it with top artists, top tracks
-  (this week / month / year) and recent plays. No API key: ListenBrainz's read endpoints are public.
+  (this week / month / year) and recent plays. Artist photos come from Wikidata/Wikimedia Commons
+  by MusicBrainz artist ID (cached 30 days in the browser), else the cover of their top album.
+  No API key: these read endpoints are public.
 
 ## Files
 | Path | What |

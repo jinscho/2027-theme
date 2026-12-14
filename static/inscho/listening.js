@@ -142,7 +142,7 @@
   seg.setAttribute('aria-label', 'Time range');
   var note = el('p', 'lb-note');
   note.setAttribute('aria-live', 'polite');
-  var hA = el('h2', '', 'Top artists'), listA = el('ol', 'rows');
+  var hA = el('h2', '', 'Top artists'), listA = el('ol', 'lb-tiles');
   var hT = el('h2', '', 'Top tracks'), listT = el('ol', 'rows');
   var hR = el('h2', '', 'Recent plays'), listR = el('ol', 'rows');
   [seg, note, hA, listA, hT, listT, hR, listR].forEach(function (n) { root.appendChild(n); });
@@ -161,6 +161,7 @@
     if (rightAttr) r.setAttribute('datetime', rightAttr);
     li.appendChild(r);
     list.appendChild(li);
+    return li;
   }
   function empty(list, text) { list.textContent = ''; var li = el('li', 'lb-empty', text); list.appendChild(li); }
   function plays(n) { return n === 1 ? '1 play' : n.toLocaleString('en-US') + ' plays'; }
@@ -171,6 +172,36 @@
     note.appendChild(a);
   }
 
+  /* Artist photos: MusicBrainz artist IDs -> Wikidata (P434) -> Wikimedia Commons image (P18).
+     One query for all artists; answers are kept in localStorage for 30 days. */
+  var PHOTO_KEY = 'inscho-artist-photos', MONTH = 30 * 24 * 3600 * 1000;
+  function photoCache() { try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch (e) { return {}; } }
+  function artistPhotos(ids) {
+    var cache = photoCache(), out = {}, need = [];
+    ids.forEach(function (id) {
+      var c = cache[id];
+      if (c && Date.now() - c.t < MONTH) out[id] = c.u; else if (/^[0-9a-f-]{36}$/i.test(id)) need.push(id);
+    });
+    if (!need.length) return Promise.resolve(out);
+    var q = 'SELECT ?mbid ?img WHERE { VALUES ?mbid { ' + need.map(function (id) { return '"' + id + '"'; }).join(' ') +
+            ' } ?a wdt:P434 ?mbid . OPTIONAL { ?a wdt:P18 ?img } }';
+    return fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q))
+      .then(function (r) { if (!r.ok) throw new Error('Wikidata ' + r.status); return r.json(); })
+      .then(function (j) {
+        need.forEach(function (id) { out[id] = ''; });
+        j.results.bindings.forEach(function (b) {
+          var id = b.mbid.value, img = b.img && b.img.value;
+          if (img && !out[id] && /^https?:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\//.test(img)) {
+            out[id] = img.replace(/^http:/, 'https:') + '?width=160';
+          }
+        });
+        need.forEach(function (id) { cache[id] = { u: out[id], t: Date.now() }; });
+        try { localStorage.setItem(PHOTO_KEY, JSON.stringify(cache)); } catch (e) {}
+        return out;
+      })
+      .catch(function () { return out; });
+  }
+
   var current = 'this_week', seq = 0;
   function load(range) {
     current = range;
@@ -178,14 +209,35 @@
     seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.value === range)); });
     note.textContent = 'Loading…';
     Promise.all([
-      get('stats/user/' + u + '/artists?range=' + range + '&count=10'),
-      get('stats/user/' + u + '/recordings?range=' + range + '&count=10')
+      get('stats/user/' + u + '/artists?range=' + range + '&count=5'),
+      get('stats/user/' + u + '/recordings?range=' + range + '&count=10'),
+      get('stats/user/' + u + '/releases?range=' + range + '&count=100').catch(function () { return null; })
     ]).then(function (r) {
       if (mine !== seq) return;
       var A = r[0] && r[0].payload, T = r[1] && r[1].payload;
       listA.textContent = ''; listT.textContent = '';
       if (!A || !A.artists || !A.artists.length) empty(listA, 'No stats for this period yet. ListenBrainz updates them about once a day.');
-      else A.artists.forEach(function (x, i) { row(listA, String(i + 1), null, x.artist_name, '', plays(x.listen_count)); });
+      else {
+        /* fallback picture: the cover of that artist's most-played album in this period */
+        var covers = {}, rel = (r[2] && r[2].payload && r[2].payload.releases) || [];
+        rel.forEach(function (x) { var k = (x.artist_name || '').toLowerCase(), c = artURL(x, 250); if (c && !covers[k]) covers[k] = c; });
+        var boxes = {};
+        A.artists.forEach(function (x, i) {
+          var li = el('li', 'lb-tile'), box = el('span', 'lb-art lb-photo');
+          box.setAttribute('aria-hidden', 'true');
+          li.appendChild(box);
+          setArt(box, covers[(x.artist_name || '').toLowerCase()] || '');
+          li.appendChild(el('span', 'lb-tile-rank', String(i + 1)));
+          li.appendChild(el('b', '', x.artist_name));
+          li.appendChild(el('span', 'lb-tile-n', plays(x.listen_count)));
+          listA.appendChild(li);
+          if (x.artist_mbid) (boxes[x.artist_mbid] = boxes[x.artist_mbid] || []).push(box);
+        });
+        artistPhotos(Object.keys(boxes)).then(function (found) {
+          if (mine !== seq) return;
+          Object.keys(found).forEach(function (id) { if (found[id]) boxes[id].forEach(function (b) { setArt(b, found[id]); }); });
+        });
+      }
       if (!T || !T.recordings || !T.recordings.length) empty(listT, 'No stats for this period yet.');
       else T.recordings.forEach(function (x, i) { row(listT, String(i + 1), artURL(x, 250), x.track_name, x.artist_name, plays(x.listen_count)); });
       var upd = (A && A.last_updated) || (T && T.last_updated);
