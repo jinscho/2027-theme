@@ -329,4 +329,4 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 .lb-tile-n{color:var(--muted);font-size:.85rem;margin:0 .1rem}
 .lb-tiles .lb-empty{grid-column:1/-1}
 @media (max-width:36rem){.e-content .lb .lb-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:30rem){.lb-range{gap:.4rem}.lb-range button{padding:.5rem .85rem;font-size:.9rem}.e-content .lb .rows{padding:.25rem 1rem}.lb .rows li{gap:.75rem}}
+@media (max-width:30rem){.lb-range{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.lb-range button{padding:.5rem .85rem;font-size:.9rem}.e-content .lb .rows{padding:.25rem 1rem}.lb .rows li{gap:.75rem}}

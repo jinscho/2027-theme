@@ -133,7 +133,7 @@
   if (!page) return;
   var more = band.querySelector('.np-more');
   if (more) more.hidden = true;   /* no link to the page you're on */
-  var RANGES = [['this_week', 'This week'], ['this_month', 'This month'], ['this_year', 'This year']];
+  var RANGES = [['this_week', 'This week'], ['this_month', 'This month'], ['this_year', 'This year'], ['all_time', 'All time']];
   var profile = 'https://listenbrainz.org/user/' + u + '/';
 
   var root = el('div', 'lb');
