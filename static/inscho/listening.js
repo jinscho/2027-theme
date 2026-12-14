@@ -133,7 +133,8 @@
   if (!page) return;
   var more = band.querySelector('.np-more');
   if (more) more.hidden = true;   /* no link to the page you're on */
-  var RANGES = [['this_week', 'This week'], ['this_month', 'This month'], ['this_year', 'This year'], ['all_time', 'All time']];
+  /* the previous full calendar week (Mon-Sun), month and year, so a Monday never shows an empty page */
+  var RANGES = [['week', 'Last week'], ['month', 'Last month'], ['year', 'Last year'], ['all_time', 'All time']];
   var profile = 'https://listenbrainz.org/user/' + u + '/';
 
   var root = el('div', 'lb');
@@ -202,7 +203,7 @@
       .catch(function () { return out; });
   }
 
-  var current = 'this_week', seq = 0;
+  var current = 'week', seq = 0;
   function load(range) {
     current = range;
     var mine = ++seq;
