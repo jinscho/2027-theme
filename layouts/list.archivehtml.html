@@ -35,6 +35,12 @@
         {{- range .Pages }}
         {{- $c := slice }}{{ range .GetTerms "categories" }}{{ $c = $c | append .Title }}{{ end }}
         {{- $sum := trim (.Summary | plainify | htmlUnescape | replaceRE `\s+` " ") " " | truncate 100 }}
+        {{- if and (not .Title) (not $sum) }}{{/* photo-only post: name the photo so the row has link text */}}
+          {{- $imgs := findRE `<img[^>]*>` .Content }}
+          {{- $alt := "" }}{{ with $imgs }}{{ $alt = trim (replaceRE `(?s)^.*?\balt="([^"]*)".*$|^.*$` "$1" (index . 0)) " " | htmlUnescape }}{{ end }}
+          {{- $sum = cond (gt (len $imgs) 1) (printf "%d photos" (len $imgs)) (cond (gt (len $imgs) 0) "Photo" "Untitled post") }}
+          {{- with $alt }}{{ $sum = printf "%s: %s" $sum . | truncate 100 }}{{ end }}
+        {{- end }}
         <li class="h-entry" data-year="{{ .Date.Format "2006" }}" data-cats="{{ delimit $c "|" }}"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "Jan 2" }}</time><a class="u-url" href="{{ .Permalink }}">{{ with .Title }}<b class="p-name">{{ . }}</b> <span>{{ $sum }}</span>{{ else }}{{ $sum }}{{ end }}</a></li>
         {{- end }}
       </ol>

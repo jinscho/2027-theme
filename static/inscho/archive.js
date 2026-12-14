@@ -54,7 +54,7 @@
       time.dateTime = it.date;
       const a = el('a'); a.href = it.url;
       if (it.title) { a.append(el('b', null, it.title), ' ', el('span', null, snippet(it.text))); }
-      else a.append(snippet(it.text));
+      else a.append(snippet(it.text) || 'Photo post');
       li.append(time, a); list.append(li);
     }
     const n = found.length;
