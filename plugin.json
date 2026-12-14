@@ -1,7 +1,7 @@
 {
-  "version": "0.1.9",
+  "version": "0.2.0",
   "title": "Inscho.org theme",
-  "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse.",
+  "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse, and a Listening card fed by ListenBrainz.",
   "fields": [
     {
       "field": "params.inscho_blue_light",
@@ -12,6 +12,11 @@
       "field": "params.inscho_blue_dark",
       "label": "Link and title blue (dark mode). Keep it at least 4.5:1 against #1c2026.",
       "type": "color"
+    },
+    {
+      "field": "params.listenbrainz_user",
+      "label": "ListenBrainz username for the Listening card and the /listening/ page. Leave blank to turn both off.",
+      "type": "text"
     }
   ]
 }

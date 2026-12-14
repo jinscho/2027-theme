@@ -1,0 +1,265 @@
+/* Inscho.org 2027 theme: listening data from ListenBrainz (public, keyless API).
+   1. The band above the footer: what's playing now, or the last play.
+   2. The /listening/ page: top artists, top tracks and recent plays (any page with
+      <div id="listening"></div> in its content).
+   Everything ListenBrainz returns goes in with textContent, never as HTML.
+   On any error the band stays hidden and the page shows a short note. */
+(function () {
+  var band = document.getElementById('np');
+  if (!band) return;
+  var USER = band.getAttribute('data-lb-user');
+  var API = 'https://api.listenbrainz.org/1/';
+  var u = encodeURIComponent(USER);
+
+  function get(path) {
+    return fetch(API + path).then(function (r) {
+      if (r.status === 204) return null;            // stats not calculated yet
+      if (!r.ok) throw new Error('ListenBrainz ' + r.status);
+      return r.json();
+    });
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  /* Cover Art Archive: matched listens carry caa_id + caa_release_mbid;
+     unmatched ones may carry a release MBID sent by Navidrome. */
+  function artURL(m, size) {
+    var map = (m && m.mbid_mapping) || m || {};
+    if (map.caa_id && map.caa_release_mbid) {
+      return 'https://coverartarchive.org/release/' + map.caa_release_mbid + '/' + map.caa_id + '-' + size + '.jpg';
+    }
+    var rel = m && m.additional_info && m.additional_info.release_mbid;
+    if (rel && /^[0-9a-f-]{36}$/i.test(rel)) return 'https://coverartarchive.org/release/' + rel + '/front-' + size;
+    return '';
+  }
+  /* Art is a background image (not <img>) so it never triggers the photo lightbox.
+     The image is preloaded first, so a missing cover simply keeps the ♪ tile. */
+  function setArt(box, url) {
+    box.style.backgroundImage = '';
+    box.classList.remove('has-art');
+    if (!url) return;
+    var img = new Image();
+    img.onload = function () {
+      box.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
+      box.classList.add('has-art');
+    };
+    img.src = url;
+  }
+  var RTF = window.Intl && Intl.RelativeTimeFormat;
+  var rtfLong = RTF ? new RTF('en', { numeric: 'auto' }) : null,
+      rtfShort = RTF ? new RTF('en', { numeric: 'auto', style: 'short' }) : null;
+  function ago(sec, short) {
+    var rtf = short ? rtfShort : rtfLong;
+    var d = Date.now() / 1000 - sec, units = [[60, 'second'], [60, 'minute'], [24, 'hour'], [7, 'day'], [4.35, 'week'], [12, 'month'], [Infinity, 'year']];
+    for (var i = 0, n = d; i < units.length; i++) {
+      if (Math.abs(n) < units[i][0]) {
+        var v = -Math.round(n);
+        return rtf ? rtf.format(v, units[i][1]) : Math.round(n) + ' ' + units[i][1] + 's ago';
+      }
+      n /= units[i][0];
+    }
+    return '';
+  }
+  function key(m) { return ((m.artist_name || '') + '\u0001' + (m.release_name || '')).toLowerCase(); }
+
+  /* ---------- 1. band above the footer ---------- */
+  var art = band.querySelector('.np-art'), label = band.querySelector('.np-label'),
+      track = band.querySelector('.np-track'), by = band.querySelector('.np-by');
+  var shown = '';
+
+  function render(m, playing, when, artUrl) {
+    var id = (playing ? 'now' : when) + key(m) + m.track_name;
+    if (id === shown) return;
+    shown = id;
+    label.textContent = '';
+    if (playing) {
+      var eq = el('span', 'eq');
+      eq.setAttribute('aria-hidden', 'true');
+      eq.appendChild(el('i')); eq.appendChild(el('i')); eq.appendChild(el('i'));
+      label.appendChild(eq);
+      label.appendChild(document.createTextNode(' Now playing'));
+    } else {
+      label.appendChild(document.createTextNode('Last played '));
+      var t = el('time', '', '· ' + ago(when));
+      t.setAttribute('datetime', new Date(when * 1000).toISOString());
+      label.appendChild(t);
+    }
+    track.textContent = m.track_name || '';
+    by.textContent = [m.artist_name, m.release_name].filter(Boolean).join(' · ');
+    setArt(art, artUrl);
+    band.hidden = false;
+  }
+
+  function refresh() {
+    return Promise.all([
+      get('user/' + u + '/playing-now').catch(function () { return null; }),
+      get('user/' + u + '/listens?count=25')
+    ]).then(function (r) {
+      var now = r[0] && r[0].payload && r[0].payload.listens && r[0].payload.listens[0];
+      var recent = (r[1] && r[1].payload && r[1].payload.listens) || [];
+      if (now && now.track_metadata) {
+        var m = now.track_metadata, url = artURL(m, 250);
+        /* the track playing now isn't matched yet: borrow the cover from an earlier play of the same album */
+        if (!url) for (var i = 0; i < recent.length; i++) {
+          if (key(recent[i].track_metadata) === key(m)) { url = artURL(recent[i].track_metadata, 250); if (url) break; }
+        }
+        render(m, true, 0, url);
+      } else if (recent.length) {
+        render(recent[0].track_metadata, false, recent[0].listened_at, artURL(recent[0].track_metadata, 250));
+      }
+      return recent;
+    });
+  }
+
+  /* first load after the page is idle; then every 60 s while the tab is visible, for 15 minutes */
+  var started = Date.now(), timer = null;
+  function tick() {
+    timer = null;
+    if (Date.now() - started > 15 * 60 * 1000) return;
+    if (document.visibilityState === 'visible') refresh().catch(function () {});
+    timer = setTimeout(tick, 60 * 1000);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && !timer) tick();
+  });
+  var first = refresh().catch(function () { return null; });
+  timer = setTimeout(tick, 60 * 1000);
+
+  /* ---------- 2. the /listening/ page ---------- */
+  var page = document.getElementById('listening');
+  if (!page) return;
+  var more = band.querySelector('.np-more');
+  if (more) more.hidden = true;   /* no link to the page you're on */
+  var RANGES = [['this_week', 'This week'], ['this_month', 'This month'], ['this_year', 'This year'], ['all_time', 'All time']];
+  var profile = 'https://listenbrainz.org/user/' + u + '/';
+
+  var root = el('div', 'lb');
+  var seg = el('div', 'lb-range');
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-label', 'Time range');
+  var note = el('p', 'lb-note');
+  note.setAttribute('aria-live', 'polite');
+  var hA = el('h2', '', 'Top artists'), listA = el('ol', 'lb-tiles');
+  var hT = el('h2', '', 'Top tracks'), listT = el('ol', 'rows');
+  var hR = el('h2', '', 'Recent plays'), listR = el('ol', 'rows');
+  [seg, note, hA, listA, hT, listT, hR, listR].forEach(function (n) { root.appendChild(n); });
+  page.textContent = '';
+  page.appendChild(root);
+
+  function row(list, rank, artUrl, title, sub, right, rightAttr) {
+    var li = el('li');
+    if (rank) li.appendChild(el('span', 'lb-rank', rank));
+    if (artUrl !== null) { var a = el('span', 'lb-art'); a.setAttribute('aria-hidden', 'true'); li.appendChild(a); setArt(a, artUrl); }
+    var main = el('span', 'lb-main');
+    main.appendChild(el('b', '', title));
+    if (sub) main.appendChild(el('span', '', sub));
+    li.appendChild(main);
+    var r = el(rightAttr ? 'time' : 'span', 'lb-count', right);
+    if (rightAttr) r.setAttribute('datetime', rightAttr);
+    li.appendChild(r);
+    list.appendChild(li);
+    return li;
+  }
+  function empty(list, text) { list.textContent = ''; var li = el('li', 'lb-empty', text); list.appendChild(li); }
+  function plays(n) { return n === 1 ? '1 play' : n.toLocaleString('en-US') + ' plays'; }
+  function fail() {
+    note.textContent = 'Couldn’t reach ListenBrainz just now. ';
+    var a = el('a', '', 'See my listening there instead.');
+    a.href = profile;
+    note.appendChild(a);
+  }
+
+  /* Artist photos: MusicBrainz artist IDs -> Wikidata (P434) -> Wikimedia Commons image (P18).
+     One query for all artists; answers are kept in localStorage for 30 days. */
+  var PHOTO_KEY = 'inscho-artist-photos', MONTH = 30 * 24 * 3600 * 1000;
+  function photoCache() { try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch (e) { return {}; } }
+  function artistPhotos(ids) {
+    var cache = photoCache(), out = {}, need = [];
+    ids.forEach(function (id) {
+      var c = cache[id];
+      if (c && Date.now() - c.t < MONTH) out[id] = c.u; else if (/^[0-9a-f-]{36}$/i.test(id)) need.push(id);
+    });
+    if (!need.length) return Promise.resolve(out);
+    var q = 'SELECT ?mbid ?img WHERE { VALUES ?mbid { ' + need.map(function (id) { return '"' + id + '"'; }).join(' ') +
+            ' } ?a wdt:P434 ?mbid . OPTIONAL { ?a wdt:P18 ?img } }';
+    return fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q))
+      .then(function (r) { if (!r.ok) throw new Error('Wikidata ' + r.status); return r.json(); })
+      .then(function (j) {
+        need.forEach(function (id) { out[id] = ''; });
+        j.results.bindings.forEach(function (b) {
+          var id = b.mbid.value, img = b.img && b.img.value;
+          if (img && !out[id] && /^https?:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\//.test(img)) {
+            out[id] = img.replace(/^http:/, 'https:') + '?width=160';
+          }
+        });
+        need.forEach(function (id) { cache[id] = { u: out[id], t: Date.now() }; });
+        try { localStorage.setItem(PHOTO_KEY, JSON.stringify(cache)); } catch (e) {}
+        return out;
+      })
+      .catch(function () { return out; });
+  }
+
+  var current = 'this_week', seq = 0;
+  function load(range) {
+    current = range;
+    var mine = ++seq;
+    seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.value === range)); });
+    note.textContent = 'Loading…';
+    Promise.all([
+      get('stats/user/' + u + '/artists?range=' + range + '&count=5'),
+      get('stats/user/' + u + '/recordings?range=' + range + '&count=10'),
+      get('stats/user/' + u + '/releases?range=' + range + '&count=100').catch(function () { return null; })
+    ]).then(function (r) {
+      if (mine !== seq) return;
+      var A = r[0] && r[0].payload, T = r[1] && r[1].payload;
+      listA.textContent = ''; listT.textContent = '';
+      if (!A || !A.artists || !A.artists.length) empty(listA, 'No stats for this period yet. ListenBrainz updates them about once a day.');
+      else {
+        /* fallback picture: the cover of that artist's most-played album in this period */
+        var covers = {}, rel = (r[2] && r[2].payload && r[2].payload.releases) || [];
+        rel.forEach(function (x) { var k = (x.artist_name || '').toLowerCase(), c = artURL(x, 250); if (c && !covers[k]) covers[k] = c; });
+        var boxes = {};
+        A.artists.forEach(function (x, i) {
+          var li = el('li', 'lb-tile'), box = el('span', 'lb-art lb-photo');
+          box.setAttribute('aria-hidden', 'true');
+          li.appendChild(box);
+          setArt(box, covers[(x.artist_name || '').toLowerCase()] || '');
+          li.appendChild(el('span', 'lb-tile-rank', String(i + 1)));
+          li.appendChild(el('b', '', x.artist_name));
+          li.appendChild(el('span', 'lb-tile-n', plays(x.listen_count)));
+          listA.appendChild(li);
+          if (x.artist_mbid) (boxes[x.artist_mbid] = boxes[x.artist_mbid] || []).push(box);
+        });
+        artistPhotos(Object.keys(boxes)).then(function (found) {
+          if (mine !== seq) return;
+          Object.keys(found).forEach(function (id) { if (found[id]) boxes[id].forEach(function (b) { setArt(b, found[id]); }); });
+        });
+      }
+      if (!T || !T.recordings || !T.recordings.length) empty(listT, 'No stats for this period yet.');
+      else T.recordings.forEach(function (x, i) { row(listT, String(i + 1), artURL(x, 250), x.track_name, x.artist_name, plays(x.listen_count)); });
+      var upd = (A && A.last_updated) || (T && T.last_updated);
+      note.textContent = upd ? 'Stats updated ' + ago(upd) + ', via ListenBrainz.' : '';
+    }).catch(function () { if (mine === seq) fail(); });
+  }
+  RANGES.forEach(function (r) {
+    var b = el('button', '', r[1]);
+    b.type = 'button';
+    b.value = r[0];
+    b.addEventListener('click', function () { if (current !== b.value || !listA.firstChild) load(b.value); });
+    seg.appendChild(b);
+  });
+  load(current);
+
+  first.then(function (recent) {
+    listR.textContent = '';
+    if (!recent) { empty(listR, 'Couldn’t load recent plays.'); return; }
+    if (!recent.length) { empty(listR, 'Nothing played yet.'); return; }
+    recent.slice(0, 10).forEach(function (l) {
+      var m = l.track_metadata;
+      row(listR, '', artURL(m, 250), m.track_name, m.artist_name, ago(l.listened_at, true), new Date(l.listened_at * 1000).toISOString());
+    });
+  });
+})();

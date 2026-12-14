@@ -1,6 +1,7 @@
 {
   "params": {
     "inscho_blue_light": "#0066cc",
-    "inscho_blue_dark": "#2a8cf0"
+    "inscho_blue_dark": "#2a8cf0",
+    "listenbrainz_user": "jinscho"
   }
 }

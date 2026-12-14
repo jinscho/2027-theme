@@ -1,4 +1,26 @@
+{{- with .Site.Params.listenbrainz_user }}
+{{/* Listening band: stays hidden until listening.js has something to show (ListenBrainz). */}}
+<div class="np-wrap" id="np" data-lb-user="{{ . }}" data-stats-url="{{ "listening/" | relURL }}" hidden>
+  <hr class="np-rule">
+  <section class="np-band" aria-label="Listening">
+    <div class="np">
+      <div class="np-card">
+        <span class="np-art" aria-hidden="true"></span>
+        <span class="np-text">
+          <span class="np-label"></span>
+          <span class="np-track"></span>
+          <span class="np-by"></span>
+        </span>
+        <a class="np-more" href="{{ "listening/" | relURL }}">Streaming Stats →</a>
+      </div>
+    </div>
+  </section>
+</div>
+{{- end }}
 <footer class="site-foot">
   <p>© 2004 – {{ now.Year }}</p>
   <p>Made with <span aria-label="love">♥</span> in Pittsburgh</p>
 </footer>
+{{- with .Site.Params.listenbrainz_user }}
+<script src="{{ "inscho/listening.js" | relURL }}?{{ $.Site.Params.theme_seconds }}" defer></script>
+{{- end }}
