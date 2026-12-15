@@ -3,7 +3,8 @@
    2. The /listening/ page: top artists, top tracks and recent plays (any page with
       <div id="listening"></div> in its content).
    Everything ListenBrainz returns goes in with textContent, never as HTML.
-   On any error the band stays hidden and the page shows a short note. */
+   If ListenBrainz can't be reached the band shows the last play this browser saw (or stays
+   hidden), and the page shows a short note. */
 (function () {
   var band = document.getElementById('np');
   if (!band) return;
@@ -11,11 +12,24 @@
   var API = 'https://api.listenbrainz.org/1/';
   var u = encodeURIComponent(USER);
 
-  function get(path) {
-    return fetch(API + path).then(function (r) {
+  /* One retry after 2 s, and an 8 s timeout per try: ListenBrainz sometimes answers
+     slowly or not at all. Failures are logged so they can be checked in the console. */
+  function once(path) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = ctl && setTimeout(function () { ctl.abort(); }, 8000);
+    return fetch(API + path, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
+      clearTimeout(t);
       if (r.status === 204) return null;            // stats not calculated yet
-      if (!r.ok) throw new Error('ListenBrainz ' + r.status);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
+    }, function (e) { clearTimeout(t); throw e; });
+  }
+  function get(path) {
+    return once(path).catch(function (e) {
+      return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () { return once(path); });
+    }).catch(function (e) {
+      if (window.console) console.warn('[listening] ListenBrainz ' + path.split('?')[0] + ' failed: ' + (e && (e.name === 'AbortError' ? 'timeout' : e.message)));
+      throw e;
     });
   }
   function el(tag, cls, text) {
@@ -91,13 +105,28 @@
     by.textContent = [m.artist_name, m.release_name].filter(Boolean).join(' · ');
     setArt(art, artUrl);
     band.hidden = false;
+    try { localStorage.setItem(NP_KEY, JSON.stringify({ m: m, p: playing, w: when, a: artUrl, t: Date.now() })); } catch (e) {}
   }
 
+  /* Show the last thing this browser saw straight away (if under a day old), then refresh.
+     A track that was playing more than 10 minutes ago is shown as last played. */
+  var NP_KEY = 'inscho-np';
+  try {
+    var c = JSON.parse(localStorage.getItem(NP_KEY));
+    if (c && c.m && Date.now() - c.t < 864e5) {
+      if (c.p && Date.now() - c.t > 6e5) { c.p = false; c.w = Math.round(c.t / 1000); }
+      render(c.m, c.p, c.w, c.a);
+    }
+  } catch (e) {}
+
   function refresh() {
+    /* each request may fail on its own: now playing alone, or recent plays alone, is enough */
+    var failed = {};
     return Promise.all([
-      get('user/' + u + '/playing-now').catch(function () { return null; }),
-      get('user/' + u + '/listens?count=25')
+      get('user/' + u + '/playing-now').catch(function () { failed.now = 1; return null; }),
+      get('user/' + u + '/listens?count=25').catch(function () { failed.recent = 1; return null; })
     ]).then(function (r) {
+      if (failed.now && failed.recent) throw new Error('ListenBrainz unreachable');
       var now = r[0] && r[0].payload && r[0].payload.listens && r[0].payload.listens[0];
       var recent = (r[1] && r[1].payload && r[1].payload.listens) || [];
       if (now && now.track_metadata) {
@@ -110,17 +139,17 @@
       } else if (recent.length) {
         render(recent[0].track_metadata, false, recent[0].listened_at, artURL(recent[0].track_metadata, 250));
       }
-      return recent;
+      return failed.recent ? null : recent;
     });
   }
 
-  /* first load after the page is idle; then every 60 s while the tab is visible, for 15 minutes */
+  /* refresh every 60 s while the tab is visible; after 15 minutes, every 5 minutes */
   var started = Date.now(), timer = null;
   function tick() {
     timer = null;
-    if (Date.now() - started > 15 * 60 * 1000) return;
-    if (document.visibilityState === 'visible') refresh().catch(function () {});
-    timer = setTimeout(tick, 60 * 1000);
+    if (document.visibilityState !== 'visible') return;   /* resumes on visibilitychange */
+    refresh().catch(function () {});
+    timer = setTimeout(tick, (Date.now() - started > 15 * 60 * 1000 ? 5 : 1) * 60 * 1000);
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && !timer) tick();
