@@ -20,6 +20,10 @@ ListenBrainz's public API, the Cover Art Archive, and Wikidata/Wikimedia Commons
   (last week / month / year, all time) and recent plays. Artist photos come from Wikidata/Wikimedia Commons
   by MusicBrainz artist ID (cached 30 days in the browser), else the cover of their top album.
   No API key: these read endpoints are public.
+- ListenBrainz's bot check sometimes answers browsers without CORS headers, so direct reads can fail.
+  `worker/listening-proxy.js` is a Cloudflare Worker (free plan) that reads ListenBrainz server-side,
+  caches briefly and adds CORS for inscho.org. Setup steps are at the top of that file; put its URL in
+  the plug-in setting **Listening proxy URL**. Blank = read ListenBrainz directly.
 
 ## Files
 | Path | What |

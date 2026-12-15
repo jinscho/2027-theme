@@ -1,6 +1,6 @@
 {{- with .Site.Params.listenbrainz_user }}
 {{/* Listening band: stays hidden until listening.js has something to show (ListenBrainz). */}}
-<div class="np-wrap" id="np" data-lb-user="{{ . }}" data-stats-url="{{ "listening/" | relURL }}" hidden>
+<div class="np-wrap" id="np" data-lb-user="{{ . }}"{{ with $.Site.Params.listening_proxy }} data-lb-api="{{ strings.TrimSuffix "/" . }}"{{ end }} data-stats-url="{{ "listening/" | relURL }}" hidden>
   <hr class="np-rule">
   <section class="np-band" aria-label="Listening">
     <div class="np">

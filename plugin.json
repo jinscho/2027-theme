@@ -1,5 +1,5 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "title": "Inscho.org theme",
   "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse, and a Listening card fed by ListenBrainz.",
   "fields": [
@@ -16,6 +16,11 @@
     {
       "field": "params.listenbrainz_user",
       "label": "ListenBrainz username for the Listening card and the /listening/ page. Leave blank to turn both off.",
+      "type": "text"
+    },
+    {
+      "field": "params.listening_proxy",
+      "label": "Listening proxy URL (optional): your Cloudflare Worker from worker/listening-proxy.js, e.g. https://inscho-listening.you.workers.dev. Blank = read ListenBrainz directly.",
       "type": "text"
     }
   ]
