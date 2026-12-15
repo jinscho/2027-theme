@@ -9,7 +9,8 @@
   var band = document.getElementById('np');
   if (!band) return;
   var USER = band.getAttribute('data-lb-user');
-  var API = 'https://api.listenbrainz.org/1/';
+  /* the optional proxy (worker/listening-proxy.js) mirrors ListenBrainz's paths */
+  var API = (band.getAttribute('data-lb-api') || 'https://api.listenbrainz.org') + '/1/';
   var u = encodeURIComponent(USER);
 
   /* One retry after 2 s, and an 8 s timeout per try: ListenBrainz sometimes answers
