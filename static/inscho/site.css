@@ -121,8 +121,8 @@ main.wrap{padding-top:3rem}
 
 /* ---------- single post ---------- */
 .post-head{margin-bottom:2rem}
-.post-head h1{font-size:clamp(2.25rem,7vw,3.5rem);color:var(--blue);letter-spacing:-.035em;line-height:1.05}
-.post-head .dt-published{display:block;margin-top:1rem;color:var(--muted);font-size:.95rem}
+.post-head h1{font-size:1.75rem;color:var(--blue)} /* same size, weight and line-height as titles in the stream (.stream h2) */
+.post-head .dt-published{display:block;margin-top:.75rem;color:var(--muted);font-size:.95rem}
 .thanks{margin:3rem 0 0;padding:1.25rem 1.4rem;background:var(--card);border-radius:22px;box-shadow:var(--shadow);color:var(--muted);font-size:1rem}
 :root[data-theme="dark"] .thanks{border:1px solid var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thanks{border:1px solid var(--line)}}
