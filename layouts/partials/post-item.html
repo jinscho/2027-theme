@@ -2,6 +2,6 @@
 <article class="h-entry">
   {{ with .Title }}<h2 class="p-name"><a href="{{ $.Permalink }}">{{ . }}</a></h2>{{ end }}
   <div class="e-content">{{ .Content }}</div>
-  <a class="permalink u-url" href="{{ .Permalink }}"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">→ {{ .Date.Format "January 2, 2006" }}</time></a>
+  <a class="permalink u-url" href="{{ .Permalink }}"><time class="dt-published" datetime="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">{{ .Date.Format "January 2, 2006" }}</time></a>
   {{ partial "syndication.html" . }}
 </article>
