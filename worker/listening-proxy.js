@@ -10,7 +10,15 @@
    4. Copy the Worker URL (https://inscho-listening.<you>.workers.dev) into the theme's
       plug-in setting "Listening proxy URL".
 
-   Only GET requests for one user's playing-now, listens and stats are passed through. */
+   5. For cover art of plays ListenBrainz hasn't matched to MusicBrainz yet, the LB_TOKEN
+      secret from step 3 is needed (ListenBrainz's lookup endpoint requires a token).
+   6. Optional, for a cache that survives restarts: Storage & Databases > KV > Create a
+      namespace (e.g. inscho-art), then Worker > Settings > Bindings > Add > KV namespace,
+      variable name ART. Without it the Worker still works, it just looks things up again
+      more often.
+
+   Only GET requests for one user's playing-now, listens and stats are passed through,
+   plus /art (below), which serves small Cover Art Archive images. */
 
 const USER = 'jinscho';
 const ALLOWED_ORIGINS = ['https://inscho.org', 'https://www.inscho.org', 'https://jinscho-test.micro.blog'];
@@ -22,6 +30,10 @@ const ROUTES = [
   [new RegExp('^/1/stats/user/' + USER + '/(artists|recordings|releases)$'), 3600],
 ];
 const ALLOWED_PARAMS = ['count', 'range', 'min_ts', 'max_ts', 'offset'];
+const CAA = 'https://coverartarchive.org';
+const UA = 'inscho.org-listening/1.0 (+https://inscho.org/listening/)';
+const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const YEAR = 365 * 24 * 3600, DAY = 24 * 3600;
 
 /* in-memory cache: the Cache API does nothing on workers.dev, so keep recent answers per isolate */
 const memo = new Map();
@@ -36,12 +48,13 @@ function cors(origin) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (request.method !== 'GET') return new Response('Method not allowed', { status: 405, headers: cors(origin) });
 
     const url = new URL(request.url);
+    if (url.pathname === '/art') return art(url, env, ctx, origin);
     const route = ROUTES.find(([re]) => re.test(url.pathname));
     if (!route) return new Response('Not found', { status: 404, headers: cors(origin) });
     const ttl = route[1];
@@ -53,7 +66,7 @@ export default {
     const hit = memo.get(target);
     if (hit && Date.now() - hit.t < ttl * 1000) return reply(hit.status, hit.body, ttl, origin, 'HIT');
 
-    const headers = { 'User-Agent': 'inscho.org-listening/1.0 (+https://inscho.org/listening/)', 'Accept': 'application/json' };
+    const headers = { 'User-Agent': UA, 'Accept': 'application/json' };
     if (env && env.LB_TOKEN) headers.Authorization = 'Token ' + env.LB_TOKEN;
     let res;
     try {
@@ -83,4 +96,105 @@ function reply(status, body, ttl, origin, state) {
   h['Cache-Control'] = 'public, max-age=' + Math.min(ttl, 60);
   h['X-Listening-Cache'] = state;
   return new Response(status === 204 ? null : body, { status, headers: h });
+}
+
+/* ---------- /art: album covers, small and cached ----------
+   /art?rel=<release MBID>&caa=<image id>&s=250   a cover ListenBrainz already matched
+   /art?rel=<release MBID>&s=250                  that release's front cover
+   /art?artist=..&track=..&release=..&s=250       a play ListenBrainz hasn't matched yet:
+                                                  looked up with ListenBrainz's mapper
+   Answers the image itself (or 404, which the theme shows as the ♪ tile). Browsers keep a
+   found cover for a year, and Cloudflare keeps the Cover Art Archive answer too, so
+   Cover Art Archive's slow redirects are paid once, not on every page view. */
+async function art(url, env, ctx, origin) {
+  const p = url.searchParams;
+  const size = p.get('s') === '500' ? '500' : '250';
+  let rel = p.get('rel') || '', caa = p.get('caa') || '', rg = '';
+  if (rel && !MBID.test(rel)) return notFound(origin);
+  if (caa && !/^\d{1,15}$/.test(caa)) return notFound(origin);
+  if (!rel) {
+    const artist = (p.get('artist') || '').slice(0, 200), track = (p.get('track') || '').slice(0, 200);
+    if (!artist || !track) return notFound(origin);
+    const found = await lookup(artist, track, (p.get('release') || '').slice(0, 200), env, ctx);
+    if (!found) return notFound(origin);
+    ({ rel, caa, rg } = found);
+  }
+  const tries = [];
+  if (rel && caa) tries.push(CAA + '/release/' + rel + '/' + caa + '-' + size + '.jpg');
+  if (rel) tries.push(CAA + '/release/' + rel + '/front-' + size);
+  if (rg) tries.push(CAA + '/release-group/' + rg + '/front-' + size);
+  for (const src of tries) {
+    const img = await cover(src, env, ctx);
+    if (img) return img;
+  }
+  return notFound(origin);
+}
+
+/* One cover: Cloudflare's cache, then KV, then Cover Art Archive. null when there's none. */
+async function cover(src, env, ctx) {
+  const kvKey = 'img:' + src.slice(CAA.length);
+  if (env && env.ART) {
+    const hit = await env.ART.getWithMetadata(kvKey, 'arrayBuffer');
+    if (hit && hit.value) return image(hit.value, (hit.metadata && hit.metadata.type) || 'image/jpeg', 'KV');
+  }
+  let res;
+  try {
+    res = await fetch(src, { headers: { 'User-Agent': UA }, redirect: 'follow', cf: { cacheTtl: YEAR, cacheEverything: true } });
+  } catch (e) { return null; }
+  const type = res.headers.get('Content-Type') || '';
+  if (!res.ok || !type.startsWith('image/')) return null;
+  const body = await res.arrayBuffer();
+  if (env && env.ART && body.byteLength < 1e6) ctx.waitUntil(env.ART.put(kvKey, body, { metadata: { type } }).catch(() => {}));
+  return image(body, type, 'MISS');
+}
+
+/* ListenBrainz's mapper: artist + track (+ album) -> release with cover art. Needs LB_TOKEN.
+   Answers are kept (memory, and KV if bound): found for a year, not found for a week. */
+async function lookup(artist, track, release, env, ctx) {
+  if (!env || !env.LB_TOKEN) return null;
+  const k = 'map:' + [artist, track, release].join('\u0001').toLowerCase();
+  const m = memo.get(k);
+  if (m && Date.now() - m.t < (m.v ? YEAR : 7 * DAY) * 1000) return m.v;
+  if (env.ART) {
+    const kv = await env.ART.get(k, 'json');
+    if (kv) { memo.set(k, kv); if (Date.now() - kv.t < (kv.v ? YEAR : 7 * DAY) * 1000) return kv.v; }
+  }
+  const q = new URLSearchParams({ artist_name: artist, recording_name: track, metadata: 'true', inc: 'release' });
+  if (release) q.set('release_name', release);
+  let j;
+  try {
+    const res = await fetch(UPSTREAM + '/1/metadata/lookup/?' + q, {
+      headers: { 'User-Agent': UA, 'Accept': 'application/json', 'Authorization': 'Token ' + env.LB_TOKEN },
+    });
+    if (!res.ok || !(res.headers.get('Content-Type') || '').includes('json')) return null;  /* don't remember errors */
+    j = await res.json();
+  } catch (e) { return null; }
+  const r = (j && ((j.metadata && j.metadata.release) || j.release)) || {};
+  let v = null;
+  if (j && MBID.test(j.release_mbid || '')) {
+    v = {
+      rel: MBID.test(r.caa_release_mbid || '') ? r.caa_release_mbid : j.release_mbid,
+      caa: r.caa_id ? String(r.caa_id) : '',
+      rg: MBID.test(r.release_group_mbid || '') ? r.release_group_mbid : '',
+    };
+  }
+  const entry = { v, t: Date.now() };
+  memo.set(k, entry);
+  if (memo.size > 500) memo.delete(memo.keys().next().value);
+  if (env.ART) ctx.waitUntil(env.ART.put(k, JSON.stringify(entry), { expirationTtl: v ? YEAR : 7 * DAY }).catch(() => {}));
+  return v;
+}
+
+function image(body, type, state) {
+  return new Response(body, { status: 200, headers: {
+    'Content-Type': type,
+    'Cache-Control': 'public, max-age=' + YEAR + ', immutable',
+    'Access-Control-Allow-Origin': '*',
+    'X-Listening-Cache': state,
+  } });
+}
+function notFound(origin) {
+  const h = cors(origin);
+  h['Cache-Control'] = 'public, max-age=' + DAY;
+  return new Response('No cover', { status: 404, headers: h });
 }
