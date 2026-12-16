@@ -39,17 +39,31 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  /* Cover Art Archive: matched listens carry caa_id + caa_release_mbid;
-     unmatched ones may carry a release MBID sent by Navidrome. */
+  /* Covers. With the proxy (worker/listening-proxy.js) every cover goes through its /art
+     route: small images that browsers keep for a year, and a lookup for plays ListenBrainz
+     hasn't matched to MusicBrainz yet. Without it, matched covers come straight from the
+     Cover Art Archive and unmatched plays keep the ♪ tile. */
+  var PROXY = band.getAttribute('data-lb-api') ? API.slice(0, -3) + '/art?' : '';
+  function caa(rel, id, size) {
+    if (PROXY) return PROXY + 'rel=' + rel + (id ? '&caa=' + id : '') + '&s=' + size;
+    return 'https://coverartarchive.org/release/' + rel + '/' + (id ? id + '-' + size + '.jpg' : 'front-' + size);
+  }
+  /* a cover ListenBrainz already knows: matched listens and stats carry caa_id + caa_release_mbid;
+     unmatched listens may carry a release MBID sent by Navidrome */
   function artURL(m, size) {
     var map = (m && m.mbid_mapping) || m || {};
-    if (map.caa_id && map.caa_release_mbid) {
-      return 'https://coverartarchive.org/release/' + map.caa_release_mbid + '/' + map.caa_id + '-' + size + '.jpg';
-    }
+    if (map.caa_id && map.caa_release_mbid) return caa(map.caa_release_mbid, map.caa_id, size);
     var rel = m && m.additional_info && m.additional_info.release_mbid;
-    if (rel && /^[0-9a-f-]{36}$/i.test(rel)) return 'https://coverartarchive.org/release/' + rel + '/front-' + size;
+    if (rel && /^[0-9a-f-]{36}$/i.test(rel)) return caa(rel, '', size);
     return '';
   }
+  /* a cover found by name (proxy only): for plays ListenBrainz hasn't matched */
+  function lookupURL(m, size) {
+    if (!PROXY || !m || !m.artist_name || !m.track_name) return '';
+    return PROXY + 'artist=' + encodeURIComponent(m.artist_name) + '&track=' + encodeURIComponent(m.track_name) +
+      (m.release_name ? '&release=' + encodeURIComponent(m.release_name) : '') + '&s=' + size;
+  }
+  function anyArt(m, size) { return artURL(m, size) || lookupURL(m, size); }
   /* Art is a background image (not <img>) so it never triggers the photo lightbox.
      The image is preloaded first, so a missing cover simply keeps the ♪ tile. */
   function setArt(box, url) {
@@ -57,6 +71,7 @@
     box.classList.remove('has-art');
     if (!url) return;
     var img = new Image();
+    img.decoding = 'async';
     img.onload = function () {
       box.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
       box.classList.add('has-art');
@@ -136,9 +151,9 @@
         if (!url) for (var i = 0; i < recent.length; i++) {
           if (key(recent[i].track_metadata) === key(m)) { url = artURL(recent[i].track_metadata, 250); if (url) break; }
         }
-        render(m, true, 0, url);
+        render(m, true, 0, url || lookupURL(m, 250));
       } else if (recent.length) {
-        render(recent[0].track_metadata, false, recent[0].listened_at, artURL(recent[0].track_metadata, 250));
+        render(recent[0].track_metadata, false, recent[0].listened_at, anyArt(recent[0].track_metadata, 250));
       }
       return failed.recent ? null : recent;
     });
@@ -223,7 +238,7 @@
         j.results.bindings.forEach(function (b) {
           var id = b.mbid.value, img = b.img && b.img.value;
           if (img && !out[id] && /^https?:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\//.test(img)) {
-            out[id] = img.replace(/^http:/, 'https:') + '?width=160';
+            out[id] = img.replace(/^http:/, 'https:') + '?width=320';
           }
         });
         need.forEach(function (id) { cache[id] = { u: out[id], t: Date.now() }; });
@@ -241,7 +256,7 @@
     note.textContent = 'Loading…';
     Promise.all([
       get('stats/user/' + u + '/artists?range=' + range + '&count=5'),
-      get('stats/user/' + u + '/recordings?range=' + range + '&count=10'),
+      get('stats/user/' + u + '/recordings?range=' + range + '&count=100'),
       get('stats/user/' + u + '/releases?range=' + range + '&count=100').catch(function () { return null; })
     ]).then(function (r) {
       if (mine !== seq) return;
@@ -251,26 +266,28 @@
       else {
         /* fallback picture: the cover of that artist's most-played album in this period */
         var covers = {}, rel = (r[2] && r[2].payload && r[2].payload.releases) || [];
-        rel.forEach(function (x) { var k = (x.artist_name || '').toLowerCase(), c = artURL(x, 250); if (c && !covers[k]) covers[k] = c; });
-        var boxes = {};
-        A.artists.forEach(function (x, i) {
+        rel.forEach(function (x) { var k = (x.artist_name || '').toLowerCase(), c = artURL(x, 500); if (c && !covers[k]) covers[k] = c; });
+        /* no matched album: look up the cover of that artist's most-played track */
+        ((T && T.recordings) || []).forEach(function (x) { var k = (x.artist_name || '').toLowerCase(), c = lookupURL(x, 500); if (c && !covers[k]) covers[k] = c; });
+        /* Wikidata photo first (cached for 30 days, so usually instant), else the cover:
+           each tile loads one picture, not a cover and then a photo */
+        var tiles = A.artists.map(function (x, i) {
           var li = el('li', 'lb-tile'), box = el('span', 'lb-art lb-photo');
           box.setAttribute('aria-hidden', 'true');
           li.appendChild(box);
-          setArt(box, covers[(x.artist_name || '').toLowerCase()] || '');
           li.appendChild(el('span', 'lb-tile-rank', String(i + 1)));
           li.appendChild(el('b', '', x.artist_name));
           li.appendChild(el('span', 'lb-tile-n', plays(x.listen_count)));
           listA.appendChild(li);
-          if (x.artist_mbid) (boxes[x.artist_mbid] = boxes[x.artist_mbid] || []).push(box);
+          return { box: box, id: x.artist_mbid, cover: covers[(x.artist_name || '').toLowerCase()] || '' };
         });
-        artistPhotos(Object.keys(boxes)).then(function (found) {
+        artistPhotos(tiles.map(function (t) { return t.id; }).filter(Boolean)).then(function (found) {
           if (mine !== seq) return;
-          Object.keys(found).forEach(function (id) { if (found[id]) boxes[id].forEach(function (b) { setArt(b, found[id]); }); });
+          tiles.forEach(function (t) { setArt(t.box, (t.id && found[t.id]) || t.cover); });
         });
       }
       if (!T || !T.recordings || !T.recordings.length) empty(listT, 'No stats for this period yet.');
-      else T.recordings.forEach(function (x, i) { row(listT, String(i + 1), artURL(x, 250), x.track_name, x.artist_name, plays(x.listen_count)); });
+      else T.recordings.slice(0, 10).forEach(function (x, i) { row(listT, String(i + 1), anyArt(x, 250), x.track_name, x.artist_name, plays(x.listen_count)); });
       note.textContent = '';
     }).catch(function () { if (mine === seq) fail(); });
   }
@@ -289,7 +306,7 @@
     if (!recent.length) { empty(listR, 'Nothing played yet.'); return; }
     recent.slice(0, 10).forEach(function (l) {
       var m = l.track_metadata;
-      row(listR, '', artURL(m, 250), m.track_name, m.artist_name, ago(l.listened_at, true), new Date(l.listened_at * 1000).toISOString());
+      row(listR, '', anyArt(m, 250), m.track_name, m.artist_name, ago(l.listened_at, true), new Date(l.listened_at * 1000).toISOString());
     });
   });
 })();
