@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="{{ with .Site.LanguageCode }}{{ . }}{{ else }}en{{ end }}">
+{{- /* Light and dark palettes from the plug-in settings; unknown names fall back to cream / deep slate. */ -}}
+{{- $palette := .Site.Params.inscho_light_palette | default "cream" | lower | strings.TrimSpace | replaceRE " +" "-" -}}
+{{- $dark := .Site.Params.inscho_dark_palette | default "deep-slate" | lower | strings.TrimSpace | replaceRE " +" "-" -}}
+<html lang="{{ with .Site.LanguageCode }}{{ . }}{{ else }}en{{ end }}"{{ if in (slice "cool-white" "porcelain" "fog" "light-slate" "blue-slate") $palette }} data-palette="{{ $palette }}"{{ end }}{{ if in (slice "slate" "midnight") $dark }} data-dark="{{ $dark }}"{{ end }}>
 <head>
 {{ partial "head.html" . }}
 </head>

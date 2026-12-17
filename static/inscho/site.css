@@ -15,6 +15,14 @@
   --measure:40rem; --wide:62rem;
   color-scheme:light;
 }
+/* light palettes, picked in the plug-in settings (Light palette). baseof.html puts
+   data-palette on <html>; cream (above) is the default. These sit before the dark
+   rules so dark mode still wins. #0066cc passes AA on every bg and card. */
+:root[data-palette="cool-white"]{--bg:#f7f8fa; --card:#fff; --tint:#eceff3; --fg:#1a1c1f; --muted:#5e6570; --line:#dde1e7; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
+:root[data-palette="porcelain"]{--bg:#f4f4f2; --card:#fbfbfa; --tint:#e9e9e6; --fg:#1c1c1b; --muted:#62625e; --line:#dad9d4; --cell:rgba(30,30,25,.07); --shadow:0 1px 2px rgba(30,30,25,.05),0 8px 28px rgba(30,30,25,.07);}
+:root[data-palette="fog"]{--bg:#eef1f4; --card:#f9fafc; --tint:#e1e6ec; --fg:#1a1d21; --muted:#59626d; --line:#d2d9e1; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
+:root[data-palette="light-slate"]{--bg:#e7ebef; --card:#f5f7f9; --tint:#d8dee5; --fg:#171a1e; --muted:#535d69; --line:#c8d0d9; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
+:root[data-palette="blue-slate"]{--bg:#e9eef4; --card:#f7f9fc; --tint:#d9e1eb; --fg:#161a20; --muted:#515e6e; --line:#c5d0dd; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
 /* dark: follows the system unless the visitor picked light with the toggle */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -28,6 +36,15 @@
   --blue:#2a8cf0; --on-blue:#000;   /* 5.1:1 on bg, 4.8:1 on cards, 3.1:1 against body text */
   --cell:rgba(255,255,255,.08); --shadow:none; color-scheme:dark;
 }
+/* dark palettes, picked in the plug-in settings (Dark palette). baseof.html puts
+   data-dark on <html>; deep slate (above) is the default. Slate's blue (#2f8ff2)
+   is set in accent.html so a custom dark blue still wins. */
+@media (prefers-color-scheme:dark){
+  :root[data-dark="slate"]:not([data-theme="light"]){--bg:#1c2127; --card:#22272d; --tint:#161a1f; --fg:#f4f5f7; --muted:#a4abb5; --line:#363d47}
+  :root[data-dark="midnight"]:not([data-theme="light"]){--bg:#111a27; --card:#172131; --tint:#0c131d; --fg:#eef2f8; --muted:#9eabbe; --line:#273449}
+}
+:root[data-dark="slate"][data-theme="dark"]{--bg:#1c2127; --card:#22272d; --tint:#161a1f; --fg:#f4f5f7; --muted:#a4abb5; --line:#363d47}
+:root[data-dark="midnight"][data-theme="dark"]{--bg:#111a27; --card:#172131; --tint:#0c131d; --fg:#eef2f8; --muted:#9eabbe; --line:#273449}
 
 /* ---------- base ---------- */
 *{box-sizing:border-box}
