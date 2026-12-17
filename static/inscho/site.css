@@ -15,6 +15,14 @@
   --measure:40rem; --wide:62rem;
   color-scheme:light;
 }
+/* light palettes, picked in the plug-in settings (Light palette). baseof.html puts
+   data-palette on <html>; cream (above) is the default. These sit before the dark
+   rules so dark mode still wins. #0066cc passes AA on every bg and card. */
+:root[data-palette="cool-white"]{--bg:#f7f8fa; --card:#fff; --tint:#eceff3; --fg:#1a1c1f; --muted:#5e6570; --line:#dde1e7; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
+:root[data-palette="porcelain"]{--bg:#f4f4f2; --card:#fbfbfa; --tint:#e9e9e6; --fg:#1c1c1b; --muted:#62625e; --line:#dad9d4; --cell:rgba(30,30,25,.07); --shadow:0 1px 2px rgba(30,30,25,.05),0 8px 28px rgba(30,30,25,.07);}
+:root[data-palette="fog"]{--bg:#eef1f4; --card:#f9fafc; --tint:#e1e6ec; --fg:#1a1d21; --muted:#59626d; --line:#d2d9e1; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
+:root[data-palette="light-slate"]{--bg:#e7ebef; --card:#f5f7f9; --tint:#d8dee5; --fg:#171a1e; --muted:#535d69; --line:#c8d0d9; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
+:root[data-palette="blue-slate"]{--bg:#e9eef4; --card:#f7f9fc; --tint:#d9e1eb; --fg:#161a20; --muted:#515e6e; --line:#c5d0dd; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
 /* dark: follows the system unless the visitor picked light with the toggle */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){

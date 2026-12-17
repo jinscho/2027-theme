@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="{{ with .Site.LanguageCode }}{{ . }}{{ else }}en{{ end }}">
+{{- /* Light palette from the plug-in settings; unknown names fall back to cream. */ -}}
+{{- $palette := .Site.Params.inscho_light_palette | default "cream" | lower | strings.TrimSpace | replaceRE " +" "-" -}}
+<html lang="{{ with .Site.LanguageCode }}{{ . }}{{ else }}en{{ end }}"{{ if in (slice "cool-white" "porcelain" "fog" "light-slate" "blue-slate") $palette }} data-palette="{{ $palette }}"{{ end }}>
 <head>
 {{ partial "head.html" . }}
 </head>

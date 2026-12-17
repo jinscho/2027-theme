@@ -1,5 +1,6 @@
 {
   "params": {
+    "inscho_light_palette": "cream",
     "inscho_blue_light": "#0066cc",
     "inscho_blue_dark": "#2a8cf0",
     "listenbrainz_user": "jinscho",
