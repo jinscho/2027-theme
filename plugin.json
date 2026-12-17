@@ -9,13 +9,18 @@
       "type": "string"
     },
     {
+      "field": "params.inscho_dark_palette",
+      "label": "Dark palette: deep-slate, slate or midnight. Blank or anything else = deep-slate.",
+      "type": "string"
+    },
+    {
       "field": "params.inscho_blue_light",
       "label": "Link and title blue (light mode). Keep it at least 4.5:1 against the light palette's background.",
       "type": "color"
     },
     {
       "field": "params.inscho_blue_dark",
-      "label": "Link and title blue (dark mode). Keep it at least 4.5:1 against #1c2026.",
+      "label": "Link and title blue (dark mode). Keep it at least 4.5:1 against the dark palette's cards.",
       "type": "color"
     },
     {

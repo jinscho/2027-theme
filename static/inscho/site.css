@@ -36,6 +36,15 @@
   --blue:#2a8cf0; --on-blue:#000;   /* 5.1:1 on bg, 4.8:1 on cards, 3.1:1 against body text */
   --cell:rgba(255,255,255,.08); --shadow:none; color-scheme:dark;
 }
+/* dark palettes, picked in the plug-in settings (Dark palette). baseof.html puts
+   data-dark on <html>; deep slate (above) is the default. Slate's blue (#2f8ff2)
+   is set in accent.html so a custom dark blue still wins. */
+@media (prefers-color-scheme:dark){
+  :root[data-dark="slate"]:not([data-theme="light"]){--bg:#1c2127; --card:#22272d; --tint:#161a1f; --fg:#f4f5f7; --muted:#a4abb5; --line:#363d47}
+  :root[data-dark="midnight"]:not([data-theme="light"]){--bg:#111a27; --card:#172131; --tint:#0c131d; --fg:#eef2f8; --muted:#9eabbe; --line:#273449}
+}
+:root[data-dark="slate"][data-theme="dark"]{--bg:#1c2127; --card:#22272d; --tint:#161a1f; --fg:#f4f5f7; --muted:#a4abb5; --line:#363d47}
+:root[data-dark="midnight"][data-theme="dark"]{--bg:#111a27; --card:#172131; --tint:#0c131d; --fg:#eef2f8; --muted:#9eabbe; --line:#273449}
 
 /* ---------- base ---------- */
 *{box-sizing:border-box}
