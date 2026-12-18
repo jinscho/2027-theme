@@ -178,8 +178,11 @@
   if (!page) return;
   var more = band.querySelector('.np-more');
   if (more) more.hidden = true;   /* no link to the page you're on */
-  /* the previous full calendar week (Mon-Sun), month and year, so a Monday never shows an empty page */
-  var RANGES = [['week', 'Last week'], ['month', 'Last month'], ['year', 'Last year'], ['all_time', 'All time']];
+  /* the previous full calendar week (Mon-Sun) and month, so a Monday never shows an empty page.
+     (Last year and All time were dropped in 0.3.2: ListenBrainz often fails to return them.) */
+  var RANGES = [['week', 'Last week'], ['month', 'Last month']];
+  /* Year-end pages, linked after the range buttons. Add a row each year: [label, address]. */
+  var YEARS = [['2026', '/2026-year-in-music/']];
   var profile = 'https://listenbrainz.org/user/' + u + '/';
 
   var root = el('div', 'lb');
@@ -297,6 +300,13 @@
     b.value = r[0];
     b.addEventListener('click', function () { if (current !== b.value || !listA.firstChild) load(b.value); });
     seg.appendChild(b);
+  });
+  /* a plain link, not a range: it opens that year's Year in Music page */
+  YEARS.forEach(function (y) {
+    var a = el('a', 'lb-year', y[0] + ' →');
+    a.href = y[1];
+    a.setAttribute('aria-label', y[0] + ' Year in Music');
+    seg.appendChild(a);
   });
   load(current);
 
