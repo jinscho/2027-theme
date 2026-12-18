@@ -301,9 +301,9 @@
     b.addEventListener('click', function () { if (current !== b.value || !listA.firstChild) load(b.value); });
     seg.appendChild(b);
   });
-  /* a plain link, not a range: it opens that year's Year in Music page */
+  /* styled like the range buttons, but a link: it opens that year's Year in Music page */
   YEARS.forEach(function (y) {
-    var a = el('a', 'lb-year', y[0] + ' →');
+    var a = el('a', 'lb-year', y[0]);
     a.href = y[1];
     a.setAttribute('aria-label', y[0] + ' Year in Music');
     seg.appendChild(a);
