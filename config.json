@@ -1,5 +1,6 @@
 {
   "params": {
+    "inscho_style": "lab-notebook",
     "inscho_light_palette": "cream",
     "inscho_dark_palette": "deep-slate",
     "inscho_blue_light": "#0066cc",
