@@ -406,6 +406,7 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 :root[data-style="lab-notebook"] .e-content code,:root[data-style="lab-notebook"] .e-content pre{font-family:var(--mono)}
 :root[data-style="lab-notebook"] .permalink,:root[data-style="lab-notebook"] .post-head .dt-published,:root[data-style="lab-notebook"] .rows time,:root[data-style="lab-notebook"] .label,:root[data-style="lab-notebook"] .np-label,:root[data-style="lab-notebook"] .year h2 span{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
 :root[data-style="lab-notebook"] .rows time{width:4.4rem}
+:root[data-style="lab-notebook"] .lb .rows time.lb-count{width:auto}   /* Recent plays: fit "51 SEC. AGO", don't run past the card */
 :root[data-style="lab-notebook"] .pill,:root[data-style="lab-notebook"] .search button,:root[data-style="lab-notebook"] .lb-range button,:root[data-style="lab-notebook"] .lb-range a.lb-year{border-radius:4px;box-shadow:none}
 :root[data-style="lab-notebook"] .pill,:root[data-style="lab-notebook"] .search button{background:var(--fg);color:var(--on-blue)}
 :root[data-style="lab-notebook"] .thanks,:root[data-style="lab-notebook"] .np-card,:root[data-style="lab-notebook"] .rows,:root[data-style="lab-notebook"] .select select,:root[data-style="lab-notebook"] .search input{border-radius:4px;box-shadow:none;border:1px solid var(--line)}
