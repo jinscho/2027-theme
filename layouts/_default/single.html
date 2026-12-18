@@ -7,7 +7,7 @@
   {{- if $isBlog }}
   {{- $posts := where .Site.RegularPages.ByDate.Reverse "Type" "post" -}}
   {{- $n := partial "pager-size.html" . -}}
-  <header class="page-head"><h1>{{ .Title | default "Blog" }}</h1></header>
+  <header class="page-head blog-head"><h1>{{ .Title | default "Blog" }}</h1></header>
   {{ with .Content }}<div class="e-content category-intro">{{ . }}</div>{{ end }}
   <div class="stream h-feed">
     {{ range first $n $posts }}{{ partial "post-item.html" . }}{{ end }}
