@@ -324,6 +324,11 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lb-range button{border-color:var(--line)}}
 .lb-range button:hover{background:var(--cell)}
 .lb-range button[aria-pressed="true"]{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+/* year-end page links sit right after the range buttons and look the same (unpressed) */
+.lb-range a.lb-year{display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;min-height:44px;padding:.5rem 1.15rem;border-radius:999px;border:1px solid transparent;background:var(--card);color:var(--blue);box-shadow:var(--shadow);text-decoration:none}
+:root[data-theme="dark"] .lb-range a.lb-year{border-color:var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lb-range a.lb-year{border-color:var(--line)}}
+.lb-range a.lb-year:hover{background:var(--cell)}
 .lb-note{color:var(--muted);font-size:.9rem;margin:0}
 .e-content .lb h2{margin:2.5rem 0 1rem}
 .e-content .lb .rows{padding:.25rem 1.4rem;margin:0}
@@ -348,7 +353,7 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 .lb-tile-n{color:var(--muted);font-size:.85rem;margin:0 .1rem}
 .lb-tiles .lb-empty{grid-column:1/-1;padding:1rem 1.4rem;background:var(--card);border-radius:22px;box-shadow:var(--shadow)}
 @media (max-width:36rem){.e-content .lb .lb-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:30rem){.lb-range{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.lb-range button{padding:.5rem .85rem;font-size:.9rem}.e-content .lb .rows{padding:.25rem 1rem}.lb .rows li{gap:.75rem}}
+@media (max-width:30rem){.lb-range{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:.5rem}.lb-range button,.lb-range a.lb-year{padding:.5rem .85rem;font-size:.9rem}.e-content .lb .rows{padding:.25rem 1rem}.lb .rows li{gap:.75rem}}
 
 /* ---------- Lab notebook style (plug-in setting "Style": lab-notebook) ----------
    Inspired by Nieman Lab's Predictions 2027 pages and a Leuchtturm 1917 dotted notebook:
@@ -396,13 +401,15 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 :root[data-style="lab-notebook"] .e-content{font-family:var(--serif);font-size:1.25rem;line-height:1.6;letter-spacing:0}
 :root[data-style="lab-notebook"] .e-content a{color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em}
 :root[data-style="lab-notebook"] .e-content a:hover{color:var(--accent-text)}
+:root[data-style="lab-notebook"] .e-content .lb-range a.lb-year{color:var(--blue);text-decoration:none}
 :root[data-style="lab-notebook"] .e-content blockquote{border:0;padding:0;margin:1.6em 0;color:var(--fg);font:500 1.55rem/1.25 var(--display);letter-spacing:-.02em;text-indent:-.45em}
 :root[data-style="lab-notebook"] .e-content blockquote > :first-child::before{content:"“"}
 :root[data-style="lab-notebook"] .e-content blockquote > :last-child::after{content:"”"}
 :root[data-style="lab-notebook"] .e-content code,:root[data-style="lab-notebook"] .e-content pre{font-family:var(--mono)}
 :root[data-style="lab-notebook"] .permalink,:root[data-style="lab-notebook"] .post-head .dt-published,:root[data-style="lab-notebook"] .rows time,:root[data-style="lab-notebook"] .label,:root[data-style="lab-notebook"] .np-label,:root[data-style="lab-notebook"] .year h2 span{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
 :root[data-style="lab-notebook"] .rows time{width:4.4rem}
-:root[data-style="lab-notebook"] .pill,:root[data-style="lab-notebook"] .search button,:root[data-style="lab-notebook"] .lb-range button{border-radius:4px;box-shadow:none}
+:root[data-style="lab-notebook"] .lb .rows time.lb-count{width:auto}   /* Recent plays: fit "51 SEC. AGO", don't run past the card */
+:root[data-style="lab-notebook"] .pill,:root[data-style="lab-notebook"] .search button,:root[data-style="lab-notebook"] .lb-range button,:root[data-style="lab-notebook"] .lb-range a.lb-year{border-radius:4px;box-shadow:none}
 :root[data-style="lab-notebook"] .pill,:root[data-style="lab-notebook"] .search button{background:var(--fg);color:var(--on-blue)}
 :root[data-style="lab-notebook"] .thanks,:root[data-style="lab-notebook"] .np-card,:root[data-style="lab-notebook"] .rows,:root[data-style="lab-notebook"] .select select,:root[data-style="lab-notebook"] .search input{border-radius:4px;box-shadow:none;border:1px solid var(--line)}
 :root[data-style="lab-notebook"] .photo,:root[data-style="lab-notebook"] .e-content img{border-radius:3px}
