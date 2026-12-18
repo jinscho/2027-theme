@@ -426,3 +426,86 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 :root[data-style="lab-notebook"] footer.site-foot{font:.75rem/1.8 var(--mono);letter-spacing:.1em;text-transform:uppercase;border-top:2px dotted var(--line)}
 :root[data-style="lab-notebook"] footer.site-foot p{margin:0}
 :root[data-style="lab-notebook"] footer.site-foot span[aria-label]{color:var(--accent)}
+
+/* ---------- landing page (home page 1: partials/home.html, home.js) ---------- */
+.home{max-width:var(--wide);margin:0 auto;padding:3rem 1.25rem 0}
+.home-intro{max-width:46rem;margin:0 0 3.5rem}
+.home-intro h1{font-size:clamp(2.6rem,9vw,4.6rem);color:var(--blue);margin:0 0 1.1rem}
+.home-intro-text p{font-size:1.2rem;line-height:1.55;margin:0 0 1.1rem;color:var(--fg)}
+.home-links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.5rem 0 0}
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem}
+@media (min-width:56rem){.home-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:3.5rem}}
+.home-col{display:grid;gap:3rem;align-content:start}
+.home-k{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 1rem;font:600 .75rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.home-k a{font-weight:600;color:var(--muted)}
+.box{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:1.1rem 1.2rem}
+
+/* writing */
+.articles{list-style:none;margin:0;padding:0}
+.articles li{padding:1.25rem 0;border-top:1px solid var(--line)}
+.articles li:first-child{border-top:0;padding-top:0}
+.articles h3{font-size:1.55rem;margin:0 0 .45rem}
+.articles h3 a{color:var(--blue)}
+.articles p{margin:0 0 .5rem;color:var(--muted)}
+.articles time,.note time,.home .when{font-size:.85rem;color:var(--muted)}
+
+/* latest note */
+.note .e-content{margin:0 0 .75rem;font-size:1.15rem;line-height:1.55}
+.note .e-content > :first-child{margin-top:0}
+.note .e-content > :last-child{margin-bottom:0}
+.note a.when{display:inline-block}
+
+/* reading */
+.book{display:flex;gap:1rem;align-items:flex-start}
+.book img{width:84px;height:auto;flex:none;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.book b a{color:inherit}
+.book b{display:block;font:800 1.25rem/1.15 var(--display);letter-spacing:-.025em;margin:0 0 .25rem}
+.book span{color:var(--muted)}
+.book .last{margin:.8rem 0 0;font-size:.92rem;color:var(--muted)}
+.book .last a{color:var(--fg)}
+
+/* listening */
+.np-now{display:flex;align-items:center;gap:.5rem;margin:0 0 .8rem;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.plays{list-style:none;margin:0;padding:0}
+.plays li{display:flex;align-items:center;gap:.75rem;padding:.45rem 0;border-top:1px solid var(--line)}
+.plays li:first-child{border-top:0}
+.plays .art{width:40px;height:40px;flex:none;border-radius:6px;background:var(--cell) center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font-size:.9rem}
+.plays .t{min-width:0;flex:1}
+.plays .t b,.plays .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plays .t b{font-weight:600}
+.plays .t span{font-size:.85rem;color:var(--muted)}
+.plays time{flex:none;font-size:.8rem;color:var(--muted)}
+
+/* activity */
+.act h3{font-size:1.25rem;margin:0 0 .2rem}
+.act .when{display:block;margin:0 0 .9rem}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:0}
+.stats div{background:var(--cell);border-radius:10px;padding:.6rem .7rem}
+.stats dt{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats dd{margin:.15rem 0 0;font:800 1.3rem/1.1 var(--display);letter-spacing:-.02em}
+
+/* photos */
+.home-photos{margin:3.5rem 0 0}
+.home-photos ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;list-style:none;margin:0;padding:0}
+@media (min-width:56rem){.home-photos ul{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.home-photos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--cell)}
+.home-more{margin:3rem 0 0;padding:2rem 0 0;border-top:1px solid var(--line);text-align:center}
+
+/* Lab notebook versions */
+:root[data-style="lab-notebook"] .home-k{font:600 .75rem/1 var(--mono);letter-spacing:.1em;color:var(--accent-text)}
+:root[data-style="lab-notebook"] .home-k a{font-family:var(--mono);color:var(--muted)}
+:root[data-style="lab-notebook"] .box{border-radius:4px;box-shadow:none;border:1px solid var(--line)}
+:root[data-style="lab-notebook"] .home-intro-text p,:root[data-style="lab-notebook"] .articles p,:root[data-style="lab-notebook"] .book .last{font-family:var(--serif);letter-spacing:0}
+:root[data-style="lab-notebook"] .home-intro-text p{font-size:1.35rem}
+:root[data-style="lab-notebook"] .home-intro-text a{color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em}
+:root[data-style="lab-notebook"] .home-intro h1::after{content:".";color:var(--accent)}
+:root[data-style="lab-notebook"] .articles h3{font-size:1.75rem}
+:root[data-style="lab-notebook"] .articles p{font-size:1.12rem;line-height:1.5}
+:root[data-style="lab-notebook"] .articles li{border-top:2px dotted var(--line)}
+:root[data-style="lab-notebook"] .articles li:first-child{border-top:0}
+:root[data-style="lab-notebook"] .articles time,:root[data-style="lab-notebook"] .note time,:root[data-style="lab-notebook"] .home .when,:root[data-style="lab-notebook"] .plays time,:root[data-style="lab-notebook"] .np-now,:root[data-style="lab-notebook"] .stats dt,:root[data-style="lab-notebook"] .plays .t span{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+:root[data-style="lab-notebook"] .plays .t b{font:800 1rem/1.2 var(--display);letter-spacing:-.02em}
+:root[data-style="lab-notebook"] .plays .art,:root[data-style="lab-notebook"] .stats div,:root[data-style="lab-notebook"] .home-photos img{border-radius:3px}
+:root[data-style="lab-notebook"] .home-more{border-top:2px dotted var(--line)}
+.stats dd{white-space:nowrap}.stats dd small{font:600 .75rem/1 var(--sans);color:var(--muted)}
+.home [hidden]{display:none}

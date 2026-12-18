@@ -1,10 +1,24 @@
-{{/* Standalone pages: About, Newsletter, Now, etc. No date, no Thanks note, no pager. */}}
+{{/* Standalone pages: About, Newsletter, Now, etc. No date, no Thanks note, no pager.
+     The Blog page (plug-in setting "Blog page address", default /blog/) also lists the
+     newest posts: the same first page the old home page showed. */}}
 {{ define "main" }}
+{{- $isBlog := eq .RelPermalink (partial "blog-path.html" . | relURL) -}}
 <main id="main" class="wrap">
+  {{- if $isBlog }}
+  {{- $posts := where .Site.RegularPages.ByDate.Reverse "Type" "post" -}}
+  {{- $n := partial "pager-size.html" . -}}
+  <header class="page-head"><h1>{{ .Title | default "Blog" }}</h1></header>
+  {{ with .Content }}<div class="e-content category-intro">{{ . }}</div>{{ end }}
+  <div class="stream h-feed">
+    {{ range first $n $posts }}{{ partial "post-item.html" . }}{{ end }}
+  </div>
+  {{ if gt (len $posts) $n }}<nav class="pager" aria-label="More posts"><a class="pill" href="{{ "page/2/" | relURL }}" rel="next">← Older posts</a></nav>{{ end }}
+  {{- else }}
   <article class="h-entry">
     {{ with .Title }}<header class="page-head"><h1 class="p-name">{{ . }}</h1></header>{{ end }}
     <div class="e-content page-body">{{ .Content }}</div>
     {{ partial "author-card.html" . }}
   </article>
+  {{- end }}
 </main>
 {{ end }}

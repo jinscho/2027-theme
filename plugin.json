@@ -1,7 +1,7 @@
 {
-  "version": "0.2.8",
+  "version": "0.3.0",
   "title": "Inscho.org theme",
-  "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse, and a Listening card fed by ListenBrainz.",
+  "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse, and a Listening card fed by ListenBrainz, and a landing home page (intro, recent writing, latest note, listening, reading, latest workout, photos) with the post stream on a Blog page.",
   "fields": [
     {
       "field": "params.inscho_style",
@@ -37,6 +37,41 @@
       "field": "params.listening_proxy",
       "label": "Listening proxy URL (optional): your Cloudflare Worker from worker/listening-proxy.js, e.g. https://inscho-listening.you.workers.dev. Blank = read ListenBrainz directly.",
       "type": "text"
+    },
+    {
+      "field": "params.inscho_home",
+      "label": "Home page: stream (default: every post, like a classic blog) or landing (intro, recent writing, latest note, listening, reading, latest workout, photos; the post stream moves to the Blog page). Create the Blog page before switching to landing.",
+      "type": "string"
+    },
+    {
+      "field": "params.inscho_blog_path",
+      "label": "Blog page address (default /blog/). Create a Micro.blog page at this address; it lists the newest posts, and Older posts continues at /page/2/.",
+      "type": "string"
+    },
+    {
+      "field": "params.inscho_per_page",
+      "label": "Posts per page on the home stream and the Blog page (default 10).",
+      "type": "integer"
+    },
+    {
+      "field": "params.inscho_home_heading",
+      "label": "Home page heading (default: Hi, I'm <first name>).",
+      "type": "string"
+    },
+    {
+      "field": "params.inscho_home_intro",
+      "label": "Home page introduction (Markdown).",
+      "type": "markdown"
+    },
+    {
+      "field": "params.inscho_reading_shelf",
+      "label": "Bookshelf for Reading on the home page (default currentlyreading). The home page's source lists your shelf names in a comment that starts with bookshelves:",
+      "type": "string"
+    },
+    {
+      "field": "params.inscho_finished_shelf",
+      "label": "Bookshelf for \"Last finished\" on the home page (blank = leave it out).",
+      "type": "string"
     }
   ]
 }

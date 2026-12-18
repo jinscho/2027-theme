@@ -1,4 +1,5 @@
-{{- with .Site.Params.listenbrainz_user }}
+{{- $landing := and .IsHome (partial "home-landing.html" .) -}}
+{{- if not $landing }}{{ with .Site.Params.listenbrainz_user }}
 {{/* Listening band: stays hidden until listening.js has something to show (ListenBrainz). */}}
 <div class="np-wrap" id="np" data-lb-user="{{ . }}"{{ with $.Site.Params.listening_proxy }} data-lb-api="{{ strings.TrimSuffix "/" . }}"{{ end }} data-stats-url="{{ "listening/" | relURL }}" hidden>
   <hr class="np-rule">
@@ -16,11 +17,11 @@
     </div>
   </section>
 </div>
-{{- end }}
+{{- end }}{{ end }}
 <footer class="site-foot">
   <p>© 2004 – {{ now.Year }}</p>
   <p>Made with <span aria-label="love">♥</span> in Pittsburgh</p>
 </footer>
-{{- with .Site.Params.listenbrainz_user }}
+{{- if not $landing }}{{ with .Site.Params.listenbrainz_user }}
 <script src="{{ "inscho/listening.js" | relURL }}?{{ $.Site.Params.theme_seconds }}" defer></script>
-{{- end }}
+{{- end }}{{ end }}

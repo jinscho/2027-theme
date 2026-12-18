@@ -1,9 +1,19 @@
+{{/* Home. With the plug-in setting "Home page" = landing, page 1 is the landing page
+     (partials/home.html) and /page/2/ onward stay the post stream. The /blog/ page shows the
+     stream's first page (see _default/single.html). "stream" (the default) keeps the classic home.
+     .Paginate is always called (before .Paginator is read), so Hugo keeps building
+     /page/2/, /page/3/… The footer asks home-landing.html too, to leave out the listening band. */}}
 {{ define "main" }}
+{{- $posts := where .Site.RegularPages.ByDate.Reverse "Type" "post" -}}
+{{- $paginator := .Paginate $posts (partial "pager-size.html" .) -}}
+{{- if partial "home-landing.html" . -}}
+  {{- partial "home.html" (dict "page" . "posts" $posts) -}}
+{{- else -}}
 <main id="main" class="wrap">
   <div class="stream h-feed">
-    {{ $paginator := .Paginate (where .Site.RegularPages.ByDate.Reverse "Type" "post") }}
     {{ range $paginator.Pages }}{{ partial "post-item.html" . }}{{ end }}
   </div>
   {{ partial "pager.html" . }}
 </main>
+{{- end }}
 {{ end }}

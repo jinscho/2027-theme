@@ -1,0 +1,123 @@
+{{/* Landing page (home page 1). Pass dict "page" (the home page) and "posts" (all posts, newest first).
+     Built when Micro.blog publishes: intro, recent writing, latest note, reading, photos.
+     Filled in the browser by home.js: Listening (ListenBrainz via the listening proxy),
+     Moving (newest workout via the proxy's /activity/latest) and Today/Yesterday dates.
+     A box with nothing to show stays hidden. */}}
+{{- $p := .page -}}{{- $posts := .posts -}}
+{{- $s := $p.Site.Params -}}
+{{- $blog := partial "blog-path.html" $p | relURL -}}
+{{- $api := strings.TrimSuffix "/" ($s.listening_proxy | default "") -}}
+{{- $articles := first 3 (where $posts "Title" "!=" "") -}}
+{{- /* latest note: newest untitled post with text and no photo, video or audio */ -}}
+{{- $note := false -}}
+{{- range where $posts "Title" "" -}}
+  {{- if and (not $note) (not (findRE `<(img|video|audio|iframe)\b` .Content 1)) (trim (.Content | plainify) " \n") -}}{{- $note = . -}}{{- end -}}
+{{- end -}}
+{{- /* photos: the first photo of the newest 8 photo posts (same rule as /photos/) */ -}}
+{{- $photos := slice -}}
+{{- range $posts -}}
+  {{- if lt (len $photos) 8 -}}
+  {{- $src := "" -}}{{- $alt := "" -}}
+  {{- with .Params.photos_with_metadata -}}{{- $f := index . 0 -}}{{- $src = $f.url -}}{{- $alt = $f.alt | default "" -}}
+  {{- else -}}{{- with .Params.photos -}}{{- $src = index . 0 -}}{{- end -}}{{- end -}}
+  {{- if $src -}}{{- $photos = $photos | append (dict "src" $src "alt" $alt "url" .Permalink "date" .Date) -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Bookshelves (Micro.blog > Books). Shelf names come from the plug-in settings. */ -}}
+{{- $shelves := $p.Site.Data.bookshelves | default dict -}}
+{{- $reading := index $shelves ($s.inscho_reading_shelf | default "currentlyreading") | default slice -}}
+{{- $finished := slice -}}{{- with $s.inscho_finished_shelf }}{{ $finished = index $shelves . | default slice }}{{ end -}}
+<main id="main" class="home">
+  <section class="home-intro" aria-labelledby="home-hi">
+    <h1 id="home-hi">{{ $s.inscho_home_heading | default (printf "Hi, I'm %s" (index (split ($s.author.name | default $p.Site.Title) " ") 0)) }}</h1>
+    {{ with $s.inscho_home_intro }}<div class="home-intro-text">{{ . | markdownify }}</div>{{ end }}
+    <p class="home-links"><a class="pill" href="{{ $blog }}">Read the blog →</a> <a class="pill" href="{{ "about/" | relURL }}">More about me</a></p>
+  </section>
+
+  <div class="home-grid">
+    <div class="home-col">
+      {{- with $articles }}
+      <section aria-labelledby="hk-writing">
+        <h2 class="home-k" id="hk-writing">Recent writing <a href="{{ "archive/" | relURL }}">Archive →</a></h2>
+        <ul class="articles h-feed">
+          {{- range . }}
+          <li class="h-entry"><h3 class="p-name"><a class="u-url" href="{{ .Permalink }}">{{ .Title }}</a></h3>
+            {{- with trim (.Summary | plainify | htmlUnescape | replaceRE `\s+` " ") " " }}<p class="p-summary">{{ . | truncate 200 }}</p>{{ end }}
+            {{ partial "home-date.html" . }}</li>
+          {{- end }}
+        </ul>
+      </section>
+      {{- end }}
+      {{- with $note }}
+      <section class="note h-entry" aria-labelledby="hk-note">
+        <h2 class="home-k" id="hk-note">Latest note <a href="{{ $blog }}">All posts →</a></h2>
+        <div class="box">
+          <div class="e-content">{{ .Content }}</div>
+          <a class="when u-url" href="{{ .Permalink }}">{{ partial "home-date.html" . }}</a>
+        </div>
+      </section>
+      {{- end }}
+    </div>
+
+    <div class="home-col">
+      {{- with $s.listenbrainz_user }}
+      <section class="home-listening" id="home-listening" data-lb-user="{{ . }}"{{ with $api }} data-lb-api="{{ . }}"{{ end }} aria-labelledby="hk-listening" hidden>
+        <h2 class="home-k" id="hk-listening">Listening <a href="{{ "listening/" | relURL }}">Streaming stats →</a></h2>
+        <div class="box">
+          <p class="np-now"></p>
+          <ul class="plays"></ul>
+        </div>
+      </section>
+      {{- end }}
+      {{- with first 1 $reading }}{{ $b := index . 0 }}
+      {{- $isbn := $b.isbn | default "" | string -}}
+      {{- $href := cond (ne $isbn "") (printf "books/%s/" $isbn | relURL) ($b.url | default "") -}}
+      {{- $cover := $b.cover_url | default ($b.cover | default ($b.image | default "")) -}}
+      {{- if and (not $cover) $isbn }}{{ $cover = printf "https://covers.openlibrary.org/b/isbn/%s-M.jpg?default=false" $isbn }}{{ end }}
+      <section aria-labelledby="hk-reading">
+        <h2 class="home-k" id="hk-reading">Reading <a href="{{ "reading/" | relURL }}">Bookshelf →</a></h2>
+        <div class="box book">
+          {{- with $cover }}<a href="{{ $href }}" tabindex="-1" aria-hidden="true"><img src="{{ . }}" width="84" height="126" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>{{ end }}
+          <div>
+            <b>{{ if $href }}<a href="{{ $href }}">{{ $b.title }}</a>{{ else }}{{ $b.title }}{{ end }}</b>
+            {{ with $b.author }}<span>by {{ . }}</span>{{ end }}
+            {{- with first 1 $finished }}{{ $f := index . 0 }}
+            <p class="last">Last finished: {{ with $f.isbn }}<a href="{{ printf "books/%v/" . | relURL }}">{{ $f.title }}</a>{{ else }}{{ $f.title }}{{ end }}{{ with $f.author }} by {{ . }}{{ end }}</p>
+            {{- end }}
+          </div>
+        </div>
+      </section>
+      {{- end }}
+      {{- /* shelf names Micro.blog gave this blog, for the "shelf" plug-in settings */}}
+      {{- $names := slice }}{{ range $k, $v := $shelves }}{{ $names = $names | append $k }}{{ end }}
+      {{ printf "<!-- bookshelves: %s -->" (delimit $names ", ") | safeHTML }}
+      {{- with $api }}
+      <section class="act" id="home-moving" data-api="{{ . }}" aria-labelledby="hk-moving" hidden>
+        <h2 class="home-k" id="hk-moving">Moving</h2>
+        <div class="box">
+          <h3 class="act-name"></h3>
+          <time class="when"></time>
+          <dl class="stats">
+            <div><dt>Distance</dt><dd class="act-dist"></dd></div>
+            <div><dt>Time</dt><dd class="act-time"></dd></div>
+          </dl>
+        </div>
+      </section>
+      {{- end }}
+    </div>
+  </div>
+
+  {{- with $photos }}
+  <section class="home-photos" aria-labelledby="hk-photos">
+    <h2 class="home-k" id="hk-photos">Recent photos <a href="{{ "photos/" | relURL }}">All photos →</a></h2>
+    <ul>
+      {{- range . }}
+      <li><a href="{{ .url }}"><img src="https://micro.blog/photos/600/{{ .src | urlquery }}" alt="{{ .alt }}" width="300" height="300" loading="lazy" decoding="async"></a></li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  <p class="home-more"><a class="pill" href="{{ $blog }}">All posts on the Blog →</a></p>
+</main>
+<script src="{{ "inscho/home.js" | relURL }}?{{ $s.theme_seconds }}" defer></script>
