@@ -18,7 +18,8 @@
       more often.
 
    Only GET requests for one user's playing-now, listens and stats are passed through,
-   plus /art (below), which serves small Cover Art Archive images. */
+   plus /art (below), which serves small Cover Art Archive images, and /strava/ (at the
+   end of this file), which serves the latest public Strava activity for the home page. */
 
 const USER = 'jinscho';
 const ALLOWED_ORIGINS = ['https://inscho.org', 'https://www.inscho.org', 'https://jinscho-test.micro.blog'];
@@ -55,6 +56,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === '/art') return art(url, env, ctx, origin);
+    if (url.pathname.startsWith('/strava/')) return strava(url, env, ctx, origin);
     const route = ROUTES.find(([re]) => re.test(url.pathname));
     if (!route) return new Response('Not found', { status: 404, headers: cors(origin) });
     const ttl = route[1];
@@ -197,4 +199,151 @@ function notFound(origin) {
   const h = cors(origin);
   h['Cache-Control'] = 'public, max-age=' + DAY;
   return new Response('No cover', { status: 404, headers: h });
+}
+
+/* ---------- /strava/: the latest public Strava activity, for the home page ----------
+   GET /strava/latest     {"activity":{name, sport, start, distance_m, moving_s, url}} or
+                          {"activity":null}. Only activities visible to Everyone; no map,
+                          route or location is ever read or passed on.
+   GET /strava/connect?key=<SETUP_KEY>   one-time: sends you to Strava to approve the app
+   GET /strava/callback                  Strava sends you back here; the Worker keeps the
+                                         tokens in KV and refreshes them by itself.
+
+   Setup (once; details in worker/README-strava.md):
+   1. strava.com/settings/api: create an app. Authorization Callback Domain =
+      the Worker's host, e.g. inscho-listening.<you>.workers.dev
+   2. Worker > Settings > Variables and Secrets: STRAVA_CLIENT_ID (text),
+      STRAVA_CLIENT_SECRET (secret), SETUP_KEY (secret: any long random string).
+   3. Storage & Databases > KV > Create namespace (e.g. inscho-strava), then Worker >
+      Settings > Bindings > KV namespace, variable name STRAVA.
+   4. Open https://<worker>/strava/connect?key=<SETUP_KEY> and approve. Done. */
+
+const STRAVA_WEB = 'https://www.strava.com';
+/* Strava's API moves to https://api-v3.strava.com from 4 Jan 2027; set the optional
+   STRAVA_API variable to switch without editing this file. */
+const STRAVA_API_DEFAULT = 'https://www.strava.com/api/v3';
+const STRAVA_TTL = 600;            // ask Strava at most every 10 minutes
+const STRAVA_SCOPE = 'activity:read';
+
+async function strava(url, env, ctx, origin) {
+  if (!env || !env.STRAVA || !env.STRAVA_CLIENT_ID || !env.STRAVA_CLIENT_SECRET) {
+    return json({ error: 'strava not configured' }, 503, origin, 60);
+  }
+  if (url.pathname === '/strava/latest') return stravaLatest(env, ctx, origin);
+  if (url.pathname === '/strava/connect') return stravaConnect(url, env);
+  if (url.pathname === '/strava/callback') return stravaCallback(url, env);
+  return new Response('Not found', { status: 404, headers: cors(origin) });
+}
+
+/* The setup key keeps anyone else from linking their own Strava account to this Worker. */
+async function stravaConnect(url, env) {
+  const key = url.searchParams.get('key') || '';
+  if (!env.SETUP_KEY || !(await same(key, env.SETUP_KEY))) return page(403, 'Wrong or missing setup key.');
+  const state = crypto.randomUUID();
+  await env.STRAVA.put('state:' + state, '1', { expirationTtl: 600 });
+  const q = new URLSearchParams({
+    client_id: env.STRAVA_CLIENT_ID,
+    redirect_uri: url.origin + '/strava/callback',
+    response_type: 'code',
+    approval_prompt: 'force',
+    scope: STRAVA_SCOPE,
+    state,
+  });
+  return Response.redirect(STRAVA_WEB + '/oauth/authorize?' + q, 302);
+}
+
+async function stravaCallback(url, env) {
+  const p = url.searchParams, state = p.get('state') || '';
+  if (p.get('error')) return page(400, 'Strava said: ' + p.get('error') + '. Nothing was saved.');
+  if (!state || !(await env.STRAVA.get('state:' + state))) return page(400, 'This link has expired. Start again from /strava/connect.');
+  await env.STRAVA.delete('state:' + state);
+  if (!(p.get('scope') || '').split(/[ ,]/).includes(STRAVA_SCOPE)) {
+    return page(400, 'Please leave "View data about your activities" ticked on Strava\u2019s screen. Start again from /strava/connect.');
+  }
+  const t = await tokenCall(env, { grant_type: 'authorization_code', code: p.get('code') || '' });
+  if (!t) return page(502, 'Strava didn\u2019t accept the code. Start again from /strava/connect.');
+  await env.STRAVA.delete('latest');
+  return page(200, 'Connected' + (t.athlete && t.athlete.firstname ? ' as ' + t.athlete.firstname : '') + '. The home page can now show your latest public activity.');
+}
+
+/* POST /oauth/token, then keep the newest refresh token: Strava retires the old one at once. */
+async function tokenCall(env, params) {
+  let res;
+  try {
+    res = await fetch(STRAVA_WEB + '/oauth/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA },
+      body: new URLSearchParams(Object.assign({ client_id: env.STRAVA_CLIENT_ID, client_secret: env.STRAVA_CLIENT_SECRET }, params)),
+    });
+  } catch (e) { return null; }
+  if (!res.ok) return null;
+  const t = await res.json();
+  if (!t.access_token || !t.refresh_token) return null;
+  await env.STRAVA.put('tokens', JSON.stringify({ access: t.access_token, refresh: t.refresh_token, expires: t.expires_at }));
+  return t;
+}
+
+async function accessToken(env) {
+  const tok = await env.STRAVA.get('tokens', 'json');
+  if (!tok) return null;
+  if (tok.expires - Date.now() / 1000 > 300) return tok.access;
+  const t = await tokenCall(env, { grant_type: 'refresh_token', refresh_token: tok.refresh });
+  return t ? t.access_token : null;
+}
+
+async function stravaLatest(env, ctx, origin) {
+  const m = memo.get('strava:latest');
+  if (m && Date.now() - m.t < STRAVA_TTL * 1000) return json(m.v, 200, origin, 300, 'HIT');
+  const kv = await env.STRAVA.get('latest', 'json');
+  if (kv && Date.now() - kv.t < STRAVA_TTL * 1000) { memo.set('strava:latest', kv); return json(kv.v, 200, origin, 300, 'KV'); }
+
+  const stale = (kv || m) ? (kv || m).v : null;
+  const token = await accessToken(env);
+  if (!token) return stale ? json(stale, 200, origin, 60, 'STALE') : json({ error: 'not connected' }, 503, origin, 60);
+  let list;
+  try {
+    const res = await fetch((env.STRAVA_API || STRAVA_API_DEFAULT) + '/athlete/activities?per_page=10', {
+      headers: { Authorization: 'Bearer ' + token, 'User-Agent': UA, Accept: 'application/json' },
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    list = await res.json();
+  } catch (e) {
+    return stale ? json(stale, 200, origin, 60, 'STALE') : json({ error: 'strava unreachable' }, 502, origin, 60);
+  }
+  /* newest first; skip anything not visible to everyone */
+  const a = (Array.isArray(list) ? list : []).find(x => x && !x.private && (x.visibility || 'everyone') === 'everyone');
+  const v = { activity: a ? {
+    name: String(a.name || '').slice(0, 120),
+    sport: String(a.sport_type || a.type || ''),
+    start: String(a.start_date || ''),            // UTC instant; the browser shows it in the visitor's time zone
+    distance_m: Math.round(Number(a.distance) || 0),
+    moving_s: Math.round(Number(a.moving_time) || 0),
+    url: STRAVA_WEB + '/activities/' + (a.id_str || a.id),
+  } : null };
+  const entry = { v, t: Date.now() };
+  memo.set('strava:latest', entry);
+  ctx.waitUntil(env.STRAVA.put('latest', JSON.stringify(entry)).catch(() => {}));
+  return json(v, 200, origin, 300, 'MISS');
+}
+
+function json(obj, status, origin, maxAge, state) {
+  const h = cors(origin);
+  h['Content-Type'] = 'application/json; charset=utf-8';
+  h['Cache-Control'] = 'public, max-age=' + maxAge;
+  if (state) h['X-Strava-Cache'] = state;
+  return new Response(JSON.stringify(obj), { status, headers: h });
+}
+function page(status, text) {
+  const esc = text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Strava</title><p style="font:1.1rem/1.5 system-ui;margin:3rem auto;max-width:32rem;padding:0 1rem">' + esc + '</p>',
+    { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+/* constant-time compare for the setup key */
+async function same(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([a, b].map(s => crypto.subtle.digest('SHA-256', enc.encode(s))));
+  const u = new Uint8Array(x), w = new Uint8Array(y);
+  let d = 0;
+  for (let i = 0; i < u.length; i++) d |= u[i] ^ w[i];
+  return d === 0;
 }
