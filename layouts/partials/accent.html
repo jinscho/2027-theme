@@ -9,6 +9,9 @@
        unless a custom dark blue was picked. */ -}}
 {{- $darkPalette := .Site.Params.inscho_dark_palette | default "" | lower | strings.TrimSpace -}}
 {{- if and (eq $darkPalette "slate") (in (slice "" "#2a8cf0") $d) }}{{ $d = "#2f8ff2" }}{{ end -}}
+{{- /* The Lab notebook style brings its own ink and accent colors. */ -}}
+{{- $style := .Site.Params.inscho_style | default "lab-notebook" | lower | strings.TrimSpace | replaceRE " +" "-" -}}
+{{- if eq $style "lab-notebook" }}{{ $l = "" }}{{ $d = "" }}{{ end -}}
 {{- if or $l $d }}
 <style>
 {{- with $l }}:root{--blue:{{ . | safeCSS }}}{{ end -}}

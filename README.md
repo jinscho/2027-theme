@@ -8,9 +8,17 @@ ListenBrainz's public API, the Cover Art Archive, and Wikidata/Wikimedia Commons
 ## Install (test blog first)
 1. Design → Theme: pick **Blank**. Set Hugo version to **0.158**.
 2. Plug-ins → Find Plug-ins → New Plug-in → Clone URL: `https://github.com/jinscho/2027-theme.git`
-3. Plug-in settings: the two blues (defaults #0066cc light, #2a8cf0 dark).
+3. Plug-in settings: **Style** (`lab-notebook` by default, or `classic`). The palette and blue settings only apply to `classic`.
 4. Uninstall the "Photos page" plug-in if present: it also provides `list.photoshtml.html`.
 5. Leave the custom theme layer empty, except `rss.xml`, `list.json`, `index.json` (keep those as they are).
+
+## Styles
+- **lab-notebook** (default, 0.2.8): lavender paper with a 5 mm dot grid (Leuchtturm-style) and fine paper grain,
+  navy ink, apricot accents. Bricolage Grotesque headlines, Newsreader body, mono dates/nav/labels, apricot underlines
+  on links in posts. Inspired by Nieman Lab's Predictions 2027 pages. Fonts are self-hosted in
+  `static/inscho/fonts/` (SIL Open Font License, texts alongside) and only download when this style is on.
+  Textures are small inline SVGs in `site.css`.
+- **classic**: the December 2026 look (system sans, one blue, Light/Dark palette settings).
 
 ## Listening (ListenBrainz)
 - Plug-in setting **ListenBrainz username** (default `jinscho`; blank turns it off).
@@ -42,5 +50,6 @@ ListenBrainz's public API, the Cover Art Archive, and Wikidata/Wikimedia Commons
 | `layouts/partials/footer.html` | Listening band (hidden until it has data) + footer |
 | `layouts/404.html` | Not found page |
 | `static/inscho/*.css, *.js` | Styles and small vanilla scripts |
+| `static/inscho/fonts/` | Newsreader + Bricolage Grotesque (Lab notebook style) |
 
 Bump `version` in `plugin.json` for every change so Micro.blog offers the update.

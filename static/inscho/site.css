@@ -348,3 +348,81 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 .lb-tiles .lb-empty{grid-column:1/-1;padding:1rem 1.4rem;background:var(--card);border-radius:22px;box-shadow:var(--shadow)}
 @media (max-width:36rem){.e-content .lb .lb-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:30rem){.lb-range{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.lb-range button{padding:.5rem .85rem;font-size:.9rem}.e-content .lb .rows{padding:.25rem 1rem}.lb .rows li{gap:.75rem}}
+
+/* ---------- Lab notebook style (plug-in setting "Style": lab-notebook) ----------
+   Inspired by Nieman Lab's Predictions 2027 pages and a Leuchtturm 1917 dotted notebook:
+   lavender paper with a 5 mm dot grid, navy ink, apricot accents, heavy grotesk headlines,
+   Newsreader serif for reading, mono dates, apricot underlines on links in posts.
+   baseof.html puts data-style on <html>. These rules come after the palette rules,
+   so the style wins over the Light/Dark palette and blue settings.
+   Fonts are self-hosted (SIL OFL, licenses in fonts/) and only download when this style is on. */
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/newsreader-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:italic;font-weight:200 800;font-display:swap;src:url(fonts/newsreader-latin-wght-italic.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2")}
+:root[data-style="lab-notebook"]{
+  --bg:#e8e6ef; --card:#f3f2f7; --tint:#dfdce9; --fg:#1d2033; --muted:#55586d; --line:#c9c6d7;
+  --blue:#1d2033; --on-blue:#f3efe6; --accent:#d98f3c; --accent-text:#86500f;   /* fg 13:1 on bg, muted 5.7:1 */
+  --cell:rgba(29,32,51,.07); --shadow:0 1px 0 rgba(29,32,51,.06);
+  --display:"Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  --serif:"Newsreader",Charter,"Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --nb-dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='1' fill='rgba(29,32,51,.20)'/%3E%3C/svg%3E");
+  --nb-tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='t' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.12 0 0 0 0 0.2 0.16 0 0 0 -0.072'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23t)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme:dark){
+  :root[data-style="lab-notebook"]:not([data-theme="light"]){
+    --bg:#191b29; --card:#212435; --tint:#141622; --fg:#ece5d5; --muted:#a9a7b8; --line:#363a52;
+    --blue:#ece5d5; --on-blue:#191b29; --accent:#e8a95b; --accent-text:#e8a95b;
+    --cell:rgba(236,229,213,.08); --shadow:none; color-scheme:dark;
+    --nb-dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='1' fill='rgba(236,229,213,.16)'/%3E%3C/svg%3E");
+    --nb-tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='t' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.92 0 0 0 0 0.9 0 0 0 0 0.85 0.08 0 0 0 -0.036'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23t)'/%3E%3C/svg%3E");
+  }
+}
+:root[data-style="lab-notebook"][data-theme="dark"]{
+    --bg:#191b29; --card:#212435; --tint:#141622; --fg:#ece5d5; --muted:#a9a7b8; --line:#363a52;
+    --blue:#ece5d5; --on-blue:#191b29; --accent:#e8a95b; --accent-text:#e8a95b;
+    --cell:rgba(236,229,213,.08); --shadow:none; color-scheme:dark;
+    --nb-dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='1' fill='rgba(236,229,213,.16)'/%3E%3C/svg%3E");
+    --nb-tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='t' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.92 0 0 0 0 0.9 0 0 0 0 0.85 0.08 0 0 0 -0.036'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23t)'/%3E%3C/svg%3E");
+}
+:root[data-style="lab-notebook"] body{background-color:var(--bg);background-image:var(--nb-dots),var(--nb-tooth);background-size:20px 20px,240px 240px;background-position:center 10px,0 0}
+:root[data-style="lab-notebook"] h1,:root[data-style="lab-notebook"] h2,:root[data-style="lab-notebook"] h3{font-weight:800;letter-spacing:-.035em;line-height:1.02}
+:root[data-style="lab-notebook"] .brand span:last-child{font:800 1.2rem/1 var(--display);letter-spacing:-.03em}
+:root[data-style="lab-notebook"] .brand span:last-child::after{content:".";color:var(--accent)}
+:root[data-style="lab-notebook"] .stream h2{font-size:2.1rem}
+:root[data-style="lab-notebook"] .post-head h1{font-size:clamp(2.4rem,7vw,3.6rem)}
+:root[data-style="lab-notebook"] .page-head h1{font-size:clamp(3rem,12vw,5.5rem)}
+:root[data-style="lab-notebook"] .e-content{font-family:var(--serif);font-size:1.25rem;line-height:1.6;letter-spacing:0}
+:root[data-style="lab-notebook"] .e-content a{color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em}
+:root[data-style="lab-notebook"] .e-content a:hover{color:var(--accent-text)}
+:root[data-style="lab-notebook"] .e-content blockquote{border:0;padding:0;margin:1.6em 0;color:var(--fg);font:500 1.55rem/1.25 var(--display);letter-spacing:-.02em;text-indent:-.45em}
+:root[data-style="lab-notebook"] .e-content blockquote > :first-child::before{content:"“"}
+:root[data-style="lab-notebook"] .e-content blockquote > :last-child::after{content:"”"}
+:root[data-style="lab-notebook"] .e-content code,:root[data-style="lab-notebook"] .e-content pre{font-family:var(--mono)}
+:root[data-style="lab-notebook"] .permalink,:root[data-style="lab-notebook"] .post-head .dt-published,:root[data-style="lab-notebook"] .rows time,:root[data-style="lab-notebook"] .label,:root[data-style="lab-notebook"] .np-label,:root[data-style="lab-notebook"] .year h2 span{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+:root[data-style="lab-notebook"] .rows time{width:4.4rem}
+:root[data-style="lab-notebook"] .pill,:root[data-style="lab-notebook"] .search button,:root[data-style="lab-notebook"] .lb-range button{border-radius:4px;box-shadow:none}
+:root[data-style="lab-notebook"] .pill,:root[data-style="lab-notebook"] .search button{background:var(--fg);color:var(--on-blue)}
+:root[data-style="lab-notebook"] .thanks,:root[data-style="lab-notebook"] .np-card,:root[data-style="lab-notebook"] .rows,:root[data-style="lab-notebook"] .select select,:root[data-style="lab-notebook"] .search input{border-radius:4px;box-shadow:none;border:1px solid var(--line)}
+:root[data-style="lab-notebook"] .photo,:root[data-style="lab-notebook"] .e-content img{border-radius:3px}
+:root[data-style="lab-notebook"] .stream > article + article,:root[data-style="lab-notebook"] .pager{border-top:2px dotted var(--line)}
+:root[data-style="lab-notebook"] .menu a{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:44rem){:root[data-style="lab-notebook"] .menu a{font:800 clamp(1.75rem,8vw,2.5rem)/1.1 var(--display);letter-spacing:-.03em;text-transform:none}}
+:root[data-style="lab-notebook"] .results .rows time{width:7.5rem}
+@media (max-width:32rem){:root[data-style="lab-notebook"] .results .rows time{width:auto}}
+/* Archive rows: grotesk title, a colon when a summary follows, then the summary in serif */
+:root[data-style="lab-notebook"] .rows a{font:1.08rem/1.45 var(--serif);color:var(--muted);letter-spacing:0}
+:root[data-style="lab-notebook"] .rows a b{font:700 1.08rem/1.3 var(--display);letter-spacing:-.015em;color:var(--fg)}
+:root[data-style="lab-notebook"] .rows a b:has(+ span:not(:empty))::after{content:":"}
+:root[data-style="lab-notebook"] .search input,:root[data-style="lab-notebook"] .select select{font-family:var(--serif);font-size:1.08rem}
+/* below the post: mono labels (thanks note, Now playing, footer) */
+:root[data-style="lab-notebook"] .thanks{font:1.15rem/1.5 var(--serif);color:var(--fg)}
+:root[data-style="lab-notebook"] .thanks .k,:root[data-style="lab-notebook"] footer.site-foot p:first-child{display:block;font:600 .75rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin-bottom:.6rem}
+:root[data-style="lab-notebook"] .thanks a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em}
+:root[data-style="lab-notebook"] .np-track{font:800 1.2rem/1.15 var(--display);letter-spacing:-.025em}
+:root[data-style="lab-notebook"] .np-by{font:.78rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+:root[data-style="lab-notebook"] .np-more{font:600 .75rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+:root[data-style="lab-notebook"] .np-art{border-radius:4px}
+:root[data-style="lab-notebook"] footer.site-foot{font:.75rem/1.8 var(--mono);letter-spacing:.1em;text-transform:uppercase;border-top:2px dotted var(--line)}
+:root[data-style="lab-notebook"] footer.site-foot p{margin:0}
+:root[data-style="lab-notebook"] footer.site-foot span[aria-label]{color:var(--accent)}

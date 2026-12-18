@@ -8,7 +8,7 @@
     </header>
     <div class="e-content">{{ .Content }}</div>
     {{ partial "syndication.html" . }}
-    <aside class="thanks"><p>Thanks for reading. If you’d like to share your thoughts you can
+    <aside class="thanks"><p><span class="k">Thanks for reading.</span> If you’d like to share your thoughts you can
       {{- if templates.Exists "partials/reply-by-email.html" }} {{ partial "reply-by-email.html" . }} or{{ end }} hit me up on <a href="https://bsky.app/profile/inscho.org">Bluesky</a>.</p></aside>
     {{/* replies.js adds the Replies section here (Micro.blog, Bluesky, Fediverse, Web).
          Do not also load Micro.blog's conversation.js: replies would show twice. */}}
