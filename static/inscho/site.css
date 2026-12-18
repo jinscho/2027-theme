@@ -443,7 +443,11 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 .home-links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.5rem 0 0}
 .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem}
 @media (min-width:56rem){.home-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:3.5rem}}
-.home-col{display:grid;gap:3rem;align-content:start}
+.home-col{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem;align-content:start}
+/* long titles truncate instead of widening the column (grid and flex children default to min-width:auto) */
+.home-col > *,.box,.book > div{min-width:0}
+.home .clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home .clip2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .home-k{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 1rem;font:600 .75rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .home-k a{font-weight:600;color:var(--muted)}
 .box{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:1.1rem 1.2rem}
@@ -485,7 +489,7 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 .plays time{flex:none;font-size:.8rem;color:var(--muted)}
 
 /* activity */
-.act h3{font-size:1.25rem;margin:0 0 .2rem}
+.act h3{font-size:1.25rem;margin:0 0 .2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .act .when{display:block;margin:0 0 .9rem}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:0}
 .stats div{background:var(--cell);border-radius:10px;padding:.6rem .7rem}

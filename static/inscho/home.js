@@ -85,6 +85,7 @@
       var t = el('span', 't');
       t.appendChild(el('b', '', m.track_name || ''));
       t.appendChild(el('span', '', m.artist_name || ''));
+      t.title = (m.track_name || '') + (m.artist_name ? ' \u2014 ' + m.artist_name : '');
       var tm = el('time', '', when === 'now' ? 'Now' : ago(when));
       if (when !== 'now') tm.setAttribute('datetime', new Date(when * 1000).toISOString());
       li.appendChild(art); li.appendChild(t); li.appendChild(tm);
@@ -133,7 +134,8 @@
       var zoned = /(Z|[+-]\d\d:?\d\d)$/.test(a.start);
       var d = new Date(zoned ? a.start : a.start.replace(' ', 'T'));
       if (isNaN(d)) return;
-      mv.querySelector('.act-name').textContent = a.name || a.sport || 'Workout';
+      var nm = mv.querySelector('.act-name');
+      nm.textContent = nm.title = a.name || a.sport || 'Workout';
       var when = mv.querySelector('.when');
       when.setAttribute('datetime', zoned ? d.toISOString() : a.start);
       when.textContent = relDay(d) || d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
