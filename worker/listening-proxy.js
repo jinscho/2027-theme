@@ -18,7 +18,8 @@
       more often.
 
    Only GET requests for one user's playing-now, listens and stats are passed through,
-   plus /art (below), which serves small Cover Art Archive images. */
+   plus /art (below), which serves small Cover Art Archive images, and /activity/latest
+   (at the end of this file), the newest workout from intervals.icu for the home page. */
 
 const USER = 'jinscho';
 const ALLOWED_ORIGINS = ['https://inscho.org', 'https://www.inscho.org', 'https://jinscho-test.micro.blog'];
@@ -55,6 +56,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === '/art') return art(url, env, ctx, origin);
+    if (url.pathname === '/activity/latest') return latestActivity(env, ctx, origin);
     const route = ROUTES.find(([re]) => re.test(url.pathname));
     if (!route) return new Response('Not found', { status: 404, headers: cors(origin) });
     const ttl = route[1];
@@ -197,4 +199,61 @@ function notFound(origin) {
   const h = cors(origin);
   h['Cache-Control'] = 'public, max-age=' + DAY;
   return new Response('No cover', { status: 404, headers: h });
+}
+
+/* ---------- /activity/latest: the newest workout, for the home page ----------
+   COROS syncs to intervals.icu (free); the Worker reads intervals.icu with your personal
+   API key and passes on only: name, sport, start time, distance and moving time.
+   Never maps, routes, locations, heart rate or anything else.
+   Answer: {"activity":{name, sport, start, distance_m, moving_s}} or {"activity":null}.
+
+   Setup (details in worker/README-activity.md): intervals.icu > Settings > connect COROS;
+   same page > Developer Settings > API key. Worker > Settings > Variables and Secrets >
+   Secret INTERVALS_API_KEY = that key. */
+
+const INTERVALS = 'https://intervals.icu/api/v1';
+const ACTIVITY_TTL = 600;          // ask intervals.icu at most every 10 minutes
+
+async function latestActivity(env, ctx, origin) {
+  if (!env || !env.INTERVALS_API_KEY) return json({ error: 'not configured' }, 503, origin, 60);
+  const m = memo.get('activity:latest');
+  if (m && Date.now() - m.t < ACTIVITY_TTL * 1000) return json(m.v, 200, origin, 300, 'HIT');
+
+  /* the last 45 days, newest first */
+  const day = d => d.toISOString().slice(0, 10);
+  const now = new Date();
+  const q = new URLSearchParams({ oldest: day(new Date(now - 45 * 864e5)), newest: day(new Date(+now + 864e5)) });
+  let list;
+  try {
+    const res = await fetch(INTERVALS + '/athlete/0/activities?' + q, {
+      headers: { Authorization: 'Basic ' + btoa('API_KEY:' + env.INTERVALS_API_KEY), Accept: 'application/json', 'User-Agent': UA },
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    list = await res.json();
+  } catch (e) {
+    return m ? json(m.v, 200, origin, 60, 'STALE') : json({ error: 'intervals.icu unreachable' }, 502, origin, 60);
+  }
+  const when = a => Date.parse(a.start_date || ((a.start_date_local || '') + 'Z')) || 0;
+  /* skip Strava stubs (intervals.icu may not pass Strava data on) and anything without a sport */
+  const a = (Array.isArray(list) ? list : [])
+    .filter(x => x && x.type && String(x.source || '').toUpperCase() !== 'STRAVA')
+    .sort((x, y) => when(y) - when(x))[0];
+  const v = { activity: a ? {
+    name: String(a.name || '').slice(0, 120),
+    sport: String(a.type),
+    /* UTC instant when intervals.icu gives one; otherwise the local wall time, no zone */
+    start: String(a.start_date || a.start_date_local || ''),
+    distance_m: Math.round(Number(a.distance) || 0),
+    moving_s: Math.round(Number(a.moving_time) || 0),
+  } : null };
+  memo.set('activity:latest', { v, t: Date.now() });
+  return json(v, 200, origin, 300, 'MISS');
+}
+
+function json(obj, status, origin, maxAge, state) {
+  const h = cors(origin);
+  h['Content-Type'] = 'application/json; charset=utf-8';
+  h['Cache-Control'] = 'public, max-age=' + maxAge;
+  if (state) h['X-Activity-Cache'] = state;
+  return new Response(JSON.stringify(obj), { status, headers: h });
 }
