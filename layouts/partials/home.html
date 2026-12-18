@@ -71,7 +71,7 @@
       {{- end }}
       {{- with first 1 $reading }}{{ $b := index . 0 }}
       {{- $isbn := $b.isbn | default "" | string -}}
-      {{- $href := cond (ne $isbn "") (printf "books/%s/" $isbn | relURL) ($b.url | default "") -}}
+      {{- $href := cond (ne $isbn "") (printf "https://micro.blog/books/%s" $isbn) ($b.url | default "") -}}
       {{- $cover := $b.cover_url | default ($b.cover | default ($b.image | default "")) -}}
       {{- if and (not $cover) $isbn }}{{ $cover = printf "https://covers.openlibrary.org/b/isbn/%s-M.jpg?default=false" $isbn }}{{ end }}
       <section aria-labelledby="hk-reading">
@@ -82,7 +82,7 @@
             <b>{{ if $href }}<a href="{{ $href }}">{{ $b.title }}</a>{{ else }}{{ $b.title }}{{ end }}</b>
             {{ with $b.author }}<span>by {{ . }}</span>{{ end }}
             {{- with first 1 $finished }}{{ $f := index . 0 }}
-            <p class="last">Last finished: {{ with $f.isbn }}<a href="{{ printf "books/%v/" . | relURL }}">{{ $f.title }}</a>{{ else }}{{ $f.title }}{{ end }}{{ with $f.author }} by {{ . }}{{ end }}</p>
+            <p class="last">Last finished: {{ with $f.isbn }}<a href="{{ printf "https://micro.blog/books/%v" . }}">{{ $f.title }}</a>{{ else }}{{ $f.title }}{{ end }}{{ with $f.author }} by {{ . }}{{ end }}</p>
             {{- end }}
           </div>
         </div>

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "title": "Inscho.org theme",
   "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse, and a Listening card fed by ListenBrainz, and a landing home page (intro, recent writing, latest note, listening, reading, latest workout, photos) with the post stream on a Blog page.",
   "fields": [
