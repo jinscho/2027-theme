@@ -1,5 +1,5 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.4",
   "title": "Inscho.org theme",
   "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse, and a Listening card fed by ListenBrainz, and a landing home page (intro, recent writing, latest note, listening, reading, latest workout, photos) with the post stream on a Blog page.",
   "fields": [
@@ -72,6 +72,11 @@
       "field": "params.inscho_finished_shelf",
       "label": "Bookshelf for \"Last finished\" on the home page (blank = leave it out).",
       "type": "string"
+    },
+    {
+      "field": "params.strava_url",
+      "label": "Strava profile URL for the \"Strava →\" link next to Moving on the home page (blank = no link).",
+      "type": "text"
     }
   ]
 }

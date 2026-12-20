@@ -93,7 +93,7 @@
       {{ printf "<!-- bookshelves: %s -->" (delimit $names ", ") | safeHTML }}
       {{- with $api }}
       <section class="act" id="home-moving" data-api="{{ . }}" aria-labelledby="hk-moving" hidden>
-        <h2 class="home-k" id="hk-moving">Moving</h2>
+        <h2 class="home-k" id="hk-moving">Moving{{ with $s.strava_url }} <a href="{{ . }}">Strava →</a>{{ end }}</h2>
         <div class="box">
           <h3 class="act-name"></h3>
           <time class="when"></time>
@@ -118,6 +118,5 @@
   </section>
   {{- end }}
 
-  <p class="home-more"><a class="pill" href="{{ $blog }}">All posts on the Blog →</a></p>
 </main>
 <script src="{{ "inscho/home.js" | relURL }}?{{ $s.theme_seconds }}" defer></script>
