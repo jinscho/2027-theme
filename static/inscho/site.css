@@ -501,7 +501,6 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 .home-photos ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;list-style:none;margin:0;padding:0}
 @media (min-width:56rem){.home-photos ul{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .home-photos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--cell)}
-.home-more{margin:3rem 0 0;padding:2rem 0 0;border-top:1px solid var(--line);text-align:center}
 
 /* Lab notebook versions */
 :root[data-style="lab-notebook"] .home-k{font:600 .75rem/1 var(--mono);letter-spacing:.1em;color:var(--accent-text)}
@@ -518,6 +517,5 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 :root[data-style="lab-notebook"] .articles time,:root[data-style="lab-notebook"] .note time,:root[data-style="lab-notebook"] .home .when,:root[data-style="lab-notebook"] .plays time,:root[data-style="lab-notebook"] .np-now,:root[data-style="lab-notebook"] .stats dt,:root[data-style="lab-notebook"] .plays .t span{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
 :root[data-style="lab-notebook"] .plays .t b{font:800 1rem/1.2 var(--display);letter-spacing:-.02em}
 :root[data-style="lab-notebook"] .plays .art,:root[data-style="lab-notebook"] .stats div,:root[data-style="lab-notebook"] .home-photos img{border-radius:3px}
-:root[data-style="lab-notebook"] .home-more{border-top:2px dotted var(--line)}
 .stats dd{white-space:nowrap}.stats dd small{font:600 .75rem/1 var(--sans);color:var(--muted)}
 .home [hidden]{display:none}
