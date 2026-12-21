@@ -1,10 +1,6 @@
 <!DOCTYPE html>
-{{- /* Light and dark palettes from the plug-in settings; unknown names fall back to cream / deep slate. */ -}}
-{{- $palette := .Site.Params.inscho_light_palette | default "cream" | lower | strings.TrimSpace | replaceRE " +" "-" -}}
-{{- /* Style from the plug-in settings: lab-notebook (default in config.json) = the Lab notebook style in site.css; anything else = the classic look. */ -}}
-{{- $style := .Site.Params.inscho_style | default "lab-notebook" | lower | strings.TrimSpace | replaceRE " +" "-" -}}
-{{- $dark := .Site.Params.inscho_dark_palette | default "deep-slate" | lower | strings.TrimSpace | replaceRE " +" "-" -}}
-<html lang="{{ with .Site.LanguageCode }}{{ . }}{{ else }}en{{ end }}"{{ if in (slice "cool-white" "porcelain" "fog" "light-slate" "blue-slate") $palette }} data-palette="{{ $palette }}"{{ end }}{{ if in (slice "slate" "midnight") $dark }} data-dark="{{ $dark }}"{{ end }}{{ if eq $style "lab-notebook" }} data-style="lab-notebook"{{ end }}>
+{{- /* data-style scopes the Lab notebook layer in site.css (fonts, dot grid, ink colors). */}}
+<html lang="{{ with .Site.LanguageCode }}{{ . }}{{ else }}en{{ end }}" data-style="lab-notebook">
 <head>
 {{ partial "head.html" . }}
 </head>

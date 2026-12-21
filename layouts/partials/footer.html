@@ -1,7 +1,9 @@
+{{- $s := .Site.Params -}}
 {{- $landing := and .IsHome (partial "home-landing.html" .) -}}
-{{- if not $landing }}{{ with .Site.Params.listenbrainz_user }}
+{{- $stats := partial "path.html" (dict "value" $s.t1917_listening_path "default" "/listening/") -}}
+{{- if not $landing }}{{ with $s.t1917_listenbrainz_user }}
 {{/* Listening band: stays hidden until listening.js has something to show (ListenBrainz). */}}
-<div class="np-wrap" id="np" data-lb-user="{{ . }}"{{ with $.Site.Params.listening_proxy }} data-lb-api="{{ strings.TrimSuffix "/" . }}"{{ end }} data-stats-url="{{ "listening/" | relURL }}" hidden>
+<div class="np-wrap" id="np" data-lb-user="{{ . }}"{{ with $s.t1917_listening_proxy }} data-lb-api="{{ strings.TrimSuffix "/" . }}"{{ end }} data-stats-url="{{ $stats | relURL }}"{{ with $s.t1917_listening_years }} data-years="{{ . }}"{{ end }} hidden>
   <hr class="np-rule">
   <section class="np-band" aria-label="Listening">
     <div class="np">
@@ -12,16 +14,22 @@
           <span class="np-track"></span>
           <span class="np-by"></span>
         </span>
-        <a class="np-more" href="{{ "listening/" | relURL }}">Streaming Stats →</a>
+        <a class="np-more" href="{{ $stats | relURL }}">Streaming Stats →</a>
       </div>
     </div>
   </section>
 </div>
 {{- end }}{{ end }}
+{{- /* © first year: the "Start year" setting, else the year of the oldest post, else this year. */ -}}
+{{- $start := int ($s.t1917_start_year | default 0) -}}
+{{- if lt $start 1 }}{{ with first 1 (where .Site.RegularPages.ByDate "Type" "post") }}{{ $start = (index . 0).Date.Year }}{{ end }}{{ end -}}
+{{- if or (lt $start 1) (gt $start now.Year) }}{{ $start = now.Year }}{{ end }}
 <footer class="site-foot">
-  <p>© 2004 – {{ now.Year }}</p>
-  <p>Made with <span aria-label="love">♥</span> in Pittsburgh</p>
+  <p>© {{ if lt $start now.Year }}{{ $start }} – {{ end }}{{ now.Year }}</p>
+  {{- with $s.t1917_footer }}
+  <div class="foot-text">{{ . | markdownify | replaceRE "♥" `<span aria-label="love">♥</span>` | safeHTML }}</div>
+  {{- end }}
 </footer>
-{{- if not $landing }}{{ with .Site.Params.listenbrainz_user }}
-<script src="{{ "inscho/listening.js" | relURL }}?{{ $.Site.Params.theme_seconds }}" defer></script>
+{{- if not $landing }}{{ with $s.t1917_listenbrainz_user }}
+<script src="{{ "1917/listening.js" | relURL }}?{{ $s.theme_seconds }}" defer></script>
 {{- end }}{{ end }}

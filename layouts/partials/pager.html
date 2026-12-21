@@ -1,9 +1,9 @@
-{{/* Older posts on the left, newer on the right (Jeffrey, 2026-12-13).
+{{/* Older posts on the left, newer on the right.
      With the landing home page, page 1 of the stream is the Blog page, so page 2's
      "Newer posts" goes there instead of the home page. */}}
 {{ $p := .Paginator }}
 {{ if or $p.HasPrev $p.HasNext }}
-{{- $landing := eq (.Site.Params.inscho_home | default "stream" | lower | strings.TrimSpace) "landing" -}}
+{{- $landing := eq (trim (.Site.Params.t1917_home | default "stream" | lower) " \t\r\n") "landing" -}}
 <nav class="pager" aria-label="More posts">
   {{- with $p.Next }}<a class="pill" href="{{ .URL }}" rel="next">← Older posts</a>{{ end -}}
   {{- with $p.Prev }}<a class="pill" href="{{ if and $landing (eq .PageNumber 1) }}{{ partial "blog-path.html" $ | relURL }}{{ else }}{{ .URL }}{{ end }}" rel="prev">Newer posts →</a>{{ end -}}

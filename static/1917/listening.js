@@ -1,4 +1,4 @@
-/* Inscho.org 2027 theme: listening data from ListenBrainz (public, keyless API).
+/* 1917 theme: listening data from ListenBrainz (public, keyless API).
    1. The band above the footer: what's playing now, or the last play.
    2. The /listening/ page: top artists, top tracks and recent plays (any page with
       <div id="listening"></div> in its content).
@@ -126,7 +126,7 @@
 
   /* Show the last thing this browser saw straight away (if under a day old), then refresh.
      A track that was playing more than 10 minutes ago is shown as last played. */
-  var NP_KEY = 'inscho-np';
+  var NP_KEY = '1917-np';
   try {
     var c = JSON.parse(localStorage.getItem(NP_KEY));
     if (c && c.m && Date.now() - c.t < 864e5) {
@@ -181,8 +181,12 @@
   /* the previous full calendar week (Mon-Sun) and month, so a Monday never shows an empty page.
      (Last year and All time were dropped in 0.3.2: ListenBrainz often fails to return them.) */
   var RANGES = [['week', 'Last week'], ['month', 'Last month']];
-  /* Year-end pages, linked after the range buttons. Add a row each year: [label, address]. */
-  var YEARS = [['2026', '/2026-year-in-music/']];
+  /* Extra links after the range buttons, from the plug-in setting "Listening: year links":
+     "2026 = /2026-in-music/, 2025 = /2025-in-music/" (label = address, comma or line separated). */
+  var YEARS = (band.getAttribute('data-years') || '').split(/[,\n]/).map(function (x) {
+    var i = x.indexOf('=');
+    return i > 0 ? [x.slice(0, i).trim(), x.slice(i + 1).trim()] : null;
+  }).filter(function (y) { return y && y[0] && /^(\/|https?:\/\/)/.test(y[1]); });
   var profile = 'https://listenbrainz.org/user/' + u + '/';
 
   var root = el('div', 'lb');
@@ -223,7 +227,7 @@
 
   /* Artist photos: MusicBrainz artist IDs -> Wikidata (P434) -> Wikimedia Commons image (P18).
      One query for all artists; answers are kept in localStorage for 30 days. */
-  var PHOTO_KEY = 'inscho-artist-photos', MONTH = 30 * 24 * 3600 * 1000;
+  var PHOTO_KEY = '1917-artist-photos', MONTH = 30 * 24 * 3600 * 1000;
   function photoCache() { try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch (e) { return {}; } }
   function artistPhotos(ids) {
     var cache = photoCache(), out = {}, need = [];
@@ -305,7 +309,7 @@
   YEARS.forEach(function (y) {
     var a = el('a', 'lb-year', y[0]);
     a.href = y[1];
-    a.setAttribute('aria-label', y[0] + ' Year in Music');
+    a.setAttribute('aria-label', y[0] + ' listening');
     seg.appendChild(a);
   });
   load(current);

@@ -1,6 +1,8 @@
-name = "Inscho.org"
+name = "1917"
 license = "MIT"
-description = "Inscho.org 2027 theme plug-in for Micro.blog"
+licenselink = "https://github.com/jinscho/theme-1917/blob/main/LICENSE"
+description = "A dot-grid notebook theme for Micro.blog: lavender paper, navy ink, apricot accents."
+homepage = "https://1917.micro.blog/"
 min_version = "0.117.0"
 
 [author]

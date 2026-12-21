@@ -1,7 +1,7 @@
-/* Inscho.org 2027 theme: header behavior (dark mode toggle, mobile menu).
+/* 1917 theme: header behavior (dark mode toggle, mobile menu).
    The pre-paint part lives inline in <head> so the page never flashes the wrong theme. */
 (function () {
-  var KEY = 'inscho-theme';
+  var KEY = '1917-theme';   /* inscho-theme was the key before 1.0; head.html still reads it once */
   var root = document.documentElement;
   var dark = window.matchMedia('(prefers-color-scheme: dark)');
 

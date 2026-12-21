@@ -1,82 +1,118 @@
 {
-  "version": "0.3.4",
-  "title": "Inscho.org theme",
-  "description": "The 2027 Inscho.org design: system sans, one blue, light and dark mode with a header toggle, filterable Archive and Photos, replies from Micro.blog, Bluesky and the fediverse, and a Listening card fed by ListenBrainz, and a landing home page (intro, recent writing, latest note, listening, reading, latest workout, photos) with the post stream on a Blog page.",
+  "version": "1.0.0",
+  "title": "1917",
+  "description": "A dot-grid notebook theme: lavender paper, navy ink and apricot accents, with light and dark mode, a filterable Archive and Photos page, replies from Micro.blog, Bluesky and the fediverse, and an optional landing page.",
   "fields": [
     {
-      "field": "params.inscho_style",
-      "label": "Style: lab-notebook (default: lavender dot-grid paper, navy ink, apricot accents, Newsreader and Bricolage Grotesque) or classic (the December look, which uses the palette and blue settings below). Lab notebook ignores those settings.",
-      "type": "string"
+      "field": "params.t1917_home",
+      "label": "Home: layout. stream (default) lists your posts. landing shows an intro, recent writing, latest note, reading, listening, latest workout and photos, and the post list moves to your Blog page. Create the Blog page first.",
+      "type": "string",
+      "placeholder": "stream"
     },
     {
-      "field": "params.inscho_light_palette",
-      "label": "Light palette: cream, cool-white, porcelain, fog, light-slate or blue-slate. Blank or anything else = cream.",
-      "type": "string"
+      "field": "params.t1917_blog_path",
+      "label": "Home: Blog page address, used with the landing layout (default /blog/). Create a Micro.blog page at this address; the theme fills it with your newest posts.",
+      "type": "string",
+      "placeholder": "/blog/"
     },
     {
-      "field": "params.inscho_dark_palette",
-      "label": "Dark palette: deep-slate, slate or midnight. Blank or anything else = deep-slate.",
-      "type": "string"
-    },
-    {
-      "field": "params.inscho_blue_light",
-      "label": "Link and title blue (light mode). Keep it at least 4.5:1 against the light palette's background.",
-      "type": "color"
-    },
-    {
-      "field": "params.inscho_blue_dark",
-      "label": "Link and title blue (dark mode). Keep it at least 4.5:1 against the dark palette's cards.",
-      "type": "color"
-    },
-    {
-      "field": "params.listenbrainz_user",
-      "label": "ListenBrainz username for the Listening card and the /listening/ page. Leave blank to turn both off.",
-      "type": "text"
-    },
-    {
-      "field": "params.listening_proxy",
-      "label": "Listening proxy URL (optional): your Cloudflare Worker from worker/listening-proxy.js, e.g. https://inscho-listening.you.workers.dev. Blank = read ListenBrainz directly.",
-      "type": "text"
-    },
-    {
-      "field": "params.inscho_home",
-      "label": "Home page: stream (default: every post, like a classic blog) or landing (intro, recent writing, latest note, listening, reading, latest workout, photos; the post stream moves to the Blog page). Create the Blog page before switching to landing.",
-      "type": "string"
-    },
-    {
-      "field": "params.inscho_blog_path",
-      "label": "Blog page address (default /blog/). Create a Micro.blog page at this address; it lists the newest posts, and Older posts continues at /page/2/.",
-      "type": "string"
-    },
-    {
-      "field": "params.inscho_per_page",
-      "label": "Posts per page on the home stream and the Blog page (default 10).",
+      "field": "params.t1917_per_page",
+      "label": "Home: posts per page on the home stream and the Blog page (default 10).",
       "type": "integer"
     },
     {
-      "field": "params.inscho_home_heading",
-      "label": "Home page heading (default: Hi, I'm <first name>).",
+      "field": "params.t1917_home_heading",
+      "label": "Home (landing): heading. Blank = \"Hi, I'm\" and your first name.",
       "type": "string"
     },
     {
-      "field": "params.inscho_home_intro",
-      "label": "Home page introduction (Markdown).",
+      "field": "params.t1917_home_intro",
+      "label": "Home (landing): introduction, in Markdown.",
       "type": "markdown"
     },
     {
-      "field": "params.inscho_reading_shelf",
-      "label": "Bookshelf for Reading on the home page (default currentlyreading). The home page's source lists your shelf names in a comment that starts with bookshelves:",
+      "field": "params.t1917_about_path",
+      "label": "Home (landing): address of your About page, for the \"More about me\" button (default /about/).",
+      "type": "string",
+      "placeholder": "/about/"
+    },
+    {
+      "field": "params.t1917_reading_shelf",
+      "label": "Home (landing): bookshelf for Reading (default currentlyreading). The home page's source lists your shelf names in a comment that starts with bookshelves:",
+      "type": "string",
+      "placeholder": "currentlyreading"
+    },
+    {
+      "field": "params.t1917_finished_shelf",
+      "label": "Home (landing): bookshelf for \"Last finished\" under Reading. Blank = leave it out.",
       "type": "string"
     },
     {
-      "field": "params.inscho_finished_shelf",
-      "label": "Bookshelf for \"Last finished\" on the home page (blank = leave it out).",
+      "field": "params.t1917_reading_path",
+      "label": "Home (landing): address of your reading page, for a \"Bookshelf →\" link. Blank = no link.",
+      "type": "string",
+      "placeholder": "/reading/"
+    },
+    {
+      "field": "params.t1917_post_note_heading",
+      "label": "Posts: closing note heading, e.g. Thanks for reading. Blank = no heading.",
       "type": "string"
     },
     {
-      "field": "params.strava_url",
-      "label": "Strava profile URL for the \"Strava →\" link next to Moving on the home page (blank = no link).",
-      "type": "text"
+      "field": "params.t1917_post_note",
+      "label": "Posts: closing note under every post, in Markdown. {email} becomes Micro.blog's reply-by-email link. Blank = no note.",
+      "type": "markdown"
+    },
+    {
+      "field": "params.t1917_footer",
+      "label": "Footer: text under the copyright line, in Markdown. Blank = copyright only.",
+      "type": "markdown"
+    },
+    {
+      "field": "params.t1917_start_year",
+      "label": "Footer: first year in the copyright line. 0 or blank = the year of your oldest post.",
+      "type": "integer"
+    },
+    {
+      "field": "params.t1917_listenbrainz_user",
+      "label": "Listening: your ListenBrainz username. Turns on the now-playing card above the footer, the Listening box on the landing page, and the listening page. Blank = all off.",
+      "type": "string"
+    },
+    {
+      "field": "params.t1917_listening_proxy",
+      "label": "Listening: proxy URL (optional), your Cloudflare Worker from extras/listening-proxy.js. Use it if ListenBrainz reads fail in the browser. Blank = read ListenBrainz directly.",
+      "type": "string",
+      "placeholder": "https://my-listening.example.workers.dev"
+    },
+    {
+      "field": "params.t1917_listening_path",
+      "label": "Listening: address of your listening page (default /listening/). Create a page there whose text ends with <div id=\"listening\"></div>.",
+      "type": "string",
+      "placeholder": "/listening/"
+    },
+    {
+      "field": "params.t1917_listening_years",
+      "label": "Listening: extra links on the listening page, as label = address, comma separated. Example: 2026 = /2026-in-music/",
+      "type": "string",
+      "placeholder": "2026 = /2026-in-music/"
+    },
+    {
+      "field": "params.t1917_activity_api",
+      "label": "Moving: activity API URL (optional), your Cloudflare Worker from extras/ with intervals.icu set up. Shows your latest workout on the landing page. Blank = off.",
+      "type": "string",
+      "placeholder": "https://my-listening.example.workers.dev"
+    },
+    {
+      "field": "params.t1917_activity_link_label",
+      "label": "Moving: label for a profile link next to Moving, e.g. Strava. Blank = Profile.",
+      "type": "string",
+      "placeholder": "Strava"
+    },
+    {
+      "field": "params.t1917_activity_link_url",
+      "label": "Moving: profile link URL. Blank = no link.",
+      "type": "string",
+      "placeholder": "https://www.strava.com/athletes/…"
     }
   ]
 }
