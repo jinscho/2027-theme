@@ -1,8 +1,13 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "1917",
   "description": "A dot-grid notebook theme: lavender paper, navy ink and apricot accents, with light and dark mode, a filterable Archive and Photos page, replies from Micro.blog, Bluesky and the fediverse, and an optional landing page.",
   "fields": [
+    {
+      "field": "params.t1917_hide_avatar",
+      "label": "Header: hide your avatar next to the blog title.",
+      "type": "boolean"
+    },
     {
       "field": "params.t1917_home",
       "label": "Home: layout. stream (default) lists your posts. landing shows an intro, recent writing, latest note, reading, listening, latest workout and photos, and the post list moves to your Blog page. Create the Blog page first.",

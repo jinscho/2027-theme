@@ -1,5 +1,6 @@
 {
   "params": {
+    "t1917_hide_avatar": false,
     "t1917_home": "stream",
     "t1917_blog_path": "/blog/",
     "t1917_per_page": 10,

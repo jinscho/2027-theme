@@ -10,10 +10,14 @@
   {{- partial "home.html" (dict "page" . "posts" $posts) -}}
 {{- else -}}
 <main id="main" class="wrap">
+  {{- if $posts }}
   <div class="stream h-feed">
     {{ range $paginator.Pages }}{{ partial "post-item.html" . }}{{ end }}
   </div>
   {{ partial "pager.html" . }}
+  {{- else }}
+  {{ partial "empty.html" "No posts yet." }}
+  {{- end }}
 </main>
 {{- end }}
 {{ end }}

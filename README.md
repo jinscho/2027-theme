@@ -45,6 +45,7 @@ before the colon in their label.
 
 | Setting | Default | What it does |
 |---|---|---|
+| Header: hide your avatar | off | Shows only the blog title in the header. |
 | Home: layout | `stream` | `stream` lists your posts. `landing` shows the landing page and moves the post list to your Blog page. |
 | Home: Blog page address | `/blog/` | Where the post list lives with the landing layout. Older posts continue at `/page/2/`. |
 | Home: posts per page | `10` | Home stream and Blog page. |

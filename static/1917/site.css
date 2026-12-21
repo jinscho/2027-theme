@@ -77,8 +77,8 @@ main.wrap{padding-top:3rem}
 .intro{color:var(--muted);font-size:1.15rem;line-height:1.45;margin:0 0 2.5rem}
 .stream > article{padding:2.25rem 0;border-top:1px solid var(--line)}
 .stream > article:first-child{border-top:0;padding-top:0}
-.stream h2{font-size:1.75rem;margin:0 0 .75rem}
-.stream h2 a{color:var(--blue)}
+.stream h2.p-name{font-size:1.75rem;margin:0 0 .75rem}
+.stream h2.p-name a{color:var(--blue)}
 .permalink{display:inline-block;margin-top:1rem;color:var(--muted);font-size:.9rem}
 .permalink:hover{color:var(--fg)}
 .pager{display:flex;justify-content:space-between;gap:1rem;padding:2.5rem 0 0;border-top:1px solid var(--line)}
@@ -107,7 +107,7 @@ main.wrap{padding-top:3rem}
 
 /* ---------- single post ---------- */
 .post-head{margin-bottom:2rem}
-.post-head h1{font-size:1.75rem;color:var(--blue)} /* same size, weight and line-height as titles in the stream (.stream h2) */
+.post-head h1{font-size:1.75rem;color:var(--blue)} /* same size, weight and line-height as titles in the stream (.stream h2.p-name) */
 .post-head .dt-published{display:block;margin-top:.75rem;color:var(--muted);font-size:.95rem}
 .thanks{margin:3rem 0 0;padding:1.25rem 1.4rem;background:var(--card);border-radius:22px;box-shadow:var(--shadow);color:var(--muted);font-size:1rem}
 :root[data-theme="dark"] .thanks{border:1px solid var(--line)}
@@ -141,6 +141,9 @@ main.wrap{padding-top:3rem}
 /* ---------- footer ---------- */
 footer.site-foot{margin-top:6rem;padding:2rem 1.25rem 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;text-align:center}
 footer.site-foot p{margin:0}
+/* empty state: a brand-new blog with no posts (or photos) yet */
+.empty{margin:3rem 0;padding:2.5rem 1rem;border:2px dotted var(--line);border-radius:4px;color:var(--muted);text-align:center}
+.home-intro .empty{margin:1.5rem 0 0}
 footer.site-foot small{display:block;margin-top:.75rem;font-size:inherit}
 
 /* header order: nav then toggle on desktop; nav drops below on mobile */
@@ -363,7 +366,7 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 :root[data-style="lab-notebook"] h1,:root[data-style="lab-notebook"] h2,:root[data-style="lab-notebook"] h3{font-weight:800;letter-spacing:-.035em;line-height:1.02}
 :root[data-style="lab-notebook"] .brand span:last-child{font:800 1.2rem/1 var(--display);letter-spacing:-.03em}
 :root[data-style="lab-notebook"] .brand span:last-child::after{content:".";color:var(--accent)}
-:root[data-style="lab-notebook"] .stream h2{font-size:2.1rem}
+:root[data-style="lab-notebook"] .stream h2.p-name{font-size:2.1rem}
 :root[data-style="lab-notebook"] .post-head h1{font-size:clamp(2.4rem,7vw,3.6rem)}
 :root[data-style="lab-notebook"] .page-head h1{font-size:clamp(3rem,12vw,5.5rem)}
 :root[data-style="lab-notebook"] .e-content{font-family:var(--serif);font-size:1.25rem;line-height:1.6;letter-spacing:0}
@@ -401,6 +404,7 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 :root[data-style="lab-notebook"] .np-art{border-radius:4px}
 :root[data-style="lab-notebook"] footer.site-foot{font:.75rem/1.8 var(--mono);letter-spacing:.1em;text-transform:uppercase;border-top:2px dotted var(--line)}
 :root[data-style="lab-notebook"] footer.site-foot p{margin:0}
+:root[data-style="lab-notebook"] .empty{font:600 .78rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 :root[data-style="lab-notebook"] footer.site-foot span[aria-label]{color:var(--accent)}
 
 /* ---------- landing page (home page 1: partials/home.html, home.js) ---------- */

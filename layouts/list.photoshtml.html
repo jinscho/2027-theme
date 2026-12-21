@@ -15,6 +15,9 @@
 {{- range $tiles }}{{ $y := .date.Format "2006" }}{{ if not (in $years $y) }}{{ $years = $years | append $y }}{{ end }}{{ end -}}
 <main id="main" class="wrap wide">
   <header class="page-head"><h1>Photos</h1></header>
+  {{- if not $tiles }}
+  {{ partial "empty.html" "No photos yet." }}
+  {{- else }}
   <div class="photo-filter">{{ partial "select.html" (dict "id" "photo-year" "name" "year" "label" "Year" "all" "All years" "options" $years) }}</div>
   <p class="vh" id="photo-count" aria-live="polite"></p>
   <ul class="photo-grid">
@@ -22,6 +25,7 @@
     <li data-year="{{ $t.date.Format "2006" }}"><a class="tile-photo" href="{{ $t.url }}" aria-label="Photo post from {{ $t.date.Format "January 2, 2006" }}"><img src="https://micro.blog/photos/600/{{ $t.src | urlquery }}" alt="{{ $t.alt }}" width="300" height="300" loading="{{ if lt $i 8 }}eager{{ else }}lazy{{ end }}" decoding="async"></a></li>
     {{- end }}
   </ul>
+  {{- end }}
 </main>
 <script src="{{ "1917/photos.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
 {{ end }}
