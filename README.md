@@ -62,7 +62,7 @@ before the colon in their label.
 | Footer: text | blank | Markdown under the © line. |
 | Footer: start year | oldest post's year | First year in "© 2004 – 2026". |
 | Listening: ListenBrainz username | blank (off) | Turns on the now-playing card, the landing page's Listening box and the listening page. |
-| Listening: proxy URL | blank | Your Worker from `extras/listening-proxy.js`, if ListenBrainz reads fail in the browser. |
+| Listening: proxy URL | blank | Your Worker from `extras/listening-proxy.js`, if ListenBrainz reads fail or are slow in the browser. |
 | Listening: page address | `/listening/` | |
 | Listening: year links | blank | Extra links on the listening page: `2026 = /2026-in-music/, 2025 = /2025-in-music/`. |
 | Moving: activity API URL | blank (off) | Your Worker with intervals.icu set up (see `extras/README-activity.md`). Shows your latest workout on the landing page. |
