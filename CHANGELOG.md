@@ -3,6 +3,10 @@
 Versions follow plug-in convention: 1.0.1 for fixes, 1.1 for new features, 2.0 for big changes.
 Micro.blog offers an update when `version` in `plugin.json` goes up.
 
+## 1.0.2
+
+- Added `screenshot.png` (the theme's preview image for the plug-in directory and README).
+
 ## 1.0.1
 
 - A brand-new blog shows "No posts yet." on the home page (stream or landing), the Blog page
