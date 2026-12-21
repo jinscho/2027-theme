@@ -12,10 +12,11 @@
    4. Optional: add Secret LB_TOKEN = your ListenBrainz user token (listenbrainz.org/settings).
       Sent as "Authorization: Token ..." to ListenBrainz. Needed for cover art of plays
       ListenBrainz hasn't matched to MusicBrainz yet (its lookup endpoint requires a token).
-   5. Optional, for a cache that survives restarts: Storage & Databases > KV > Create a
-      namespace (e.g. my-art), then Worker > Settings > Bindings > Add > KV namespace,
-      variable name ART. Without it the Worker still works, it just looks things up again
-      more often.
+   5. Recommended: Storage & Databases > KV > Create a namespace (e.g. my-listening), then
+      Worker > Settings > Bindings > Add > KV namespace, variable name ART. The Worker keeps
+      the last good ListenBrainz answers and cover lookups there, so visitors get an instant
+      answer even when ListenBrainz is slow (it refreshes in the background). Without it the
+      Worker still works, but often has to wait on ListenBrainz.
    6. Copy the Worker URL (https://my-listening.<you>.workers.dev) into the theme's
       plug-in setting "Listening: proxy URL".
    7. Optional: latest workout for the landing page, see README-activity.md.
@@ -36,10 +37,10 @@ function configure(env) {
   ALLOWED_ORIGINS = origins;
   const u = USER.replace(/[^A-Za-z0-9_.-]/g, '');
   ROUTES = u ? [
-    // [pattern, seconds to cache]
-    [new RegExp('^/1/user/' + u + '/playing-now$'), 20],
-    [new RegExp('^/1/user/' + u + '/listens$'), 60],
-    [new RegExp('^/1/stats/user/' + u + '/(artists|recordings|releases)$'), 3600],
+    // [pattern, seconds an answer counts as fresh, seconds a stale answer may still be served]
+    [new RegExp('^/1/user/' + u + '/playing-now$'), 20, 10 * 60],
+    [new RegExp('^/1/user/' + u + '/listens$'), 60, 7 * DAY],
+    [new RegExp('^/1/stats/user/' + u + '/(artists|recordings|releases)$'), 3600, 30 * DAY],
   ] : [];
 }
 const UPSTREAM = 'https://api.listenbrainz.org';
@@ -73,38 +74,68 @@ export default {
     if (url.pathname === '/activity/latest') return latestActivity(env, ctx, origin);
     const route = ROUTES.find(([re]) => re.test(url.pathname));
     if (!route) return new Response('Not found', { status: 404, headers: cors(origin) });
-    const ttl = route[1];
+    const ttl = route[1], maxStale = route[2];
 
     const q = new URLSearchParams();
     for (const k of ALLOWED_PARAMS) if (url.searchParams.has(k)) q.set(k, url.searchParams.get(k).slice(0, 32));
     const target = UPSTREAM + url.pathname + (q.toString() ? '?' + q : '');
 
+    /* 1. fresh copy in this isolate's memory */
     const hit = memo.get(target);
     if (hit && Date.now() - hit.t < ttl * 1000) return reply(hit.status, hit.body, ttl, origin, 'HIT');
 
-    const headers = { 'User-Agent': UA, 'Accept': 'application/json' };
-    if (env && env.LB_TOKEN) headers.Authorization = 'Token ' + env.LB_TOKEN;
-    let res;
-    try {
-      res = await fetch(target, { headers });
-    } catch (e) {
-      if (hit) return reply(hit.status, hit.body, 30, origin, 'STALE');
-      return new Response('Upstream unreachable', { status: 502, headers: cors(origin) });
+    /* 2. stale-while-revalidate: ListenBrainz can take 5-25 s to answer, so if there's a
+          recent-enough last good answer (this isolate's memory, else the ART KV namespace),
+          serve it right away and refresh from ListenBrainz in the background. */
+    let stale = hit;
+    if (!stale && env && env.ART) stale = await env.ART.get(kvData(target), 'json').catch(() => null);
+    if (stale && Date.now() - stale.t < maxStale * 1000) {
+      ctx.waitUntil(refresh(target, ttl, env).catch(() => {}));
+      return reply(stale.status, stale.body, 15, origin, 'STALE');
     }
-    const type = res.headers.get('Content-Type') || '';
-    if ((res.status === 200 && !type.includes('json')) || res.status >= 500 || res.status === 429) {
-      /* bot check page, overload or rate limit: serve the last good answer if there is one */
-      if (hit) return reply(hit.status, hit.body, 30, origin, 'STALE');
-      return new Response('Upstream error ' + res.status, { status: 502, headers: cors(origin) });
-    }
-    const body = res.status === 204 ? '' : await res.text();
-    if (res.status === 200 || res.status === 204) {
-      memo.set(target, { status: res.status, body, t: Date.now() });
-      if (memo.size > 200) memo.delete(memo.keys().next().value);
-    }
-    return reply(res.status, body, ttl, origin, 'MISS');
+
+    /* 3. nothing usable yet: wait for ListenBrainz */
+    const fresh = await refresh(target, ttl, env).catch(() => null);
+    if (fresh) return reply(fresh.status, fresh.body, ttl, origin, 'MISS');
+    /* ListenBrainz is down: an old list beats nothing, but an old "now playing" would be wrong */
+    if (stale && maxStale > 3600) return reply(stale.status, stale.body, 15, origin, 'STALE');
+    return new Response('Upstream unavailable', { status: 502, headers: cors(origin) });
   },
 };
+
+/* One ListenBrainz read per URL at a time per isolate; good answers go to memory, and to KV
+   (if bound) at most every 5 minutes per URL so the free plan's 1,000 writes a day are plenty. */
+const inflight = new Map();
+const KV_EVERY = 5 * 60 * 1000;
+function kvData(target) { return 'lb|' + target.slice(UPSTREAM.length); }
+function refresh(target, ttl, env) {
+  if (inflight.has(target)) return inflight.get(target);
+  const p = (async () => {
+    const headers = { 'User-Agent': UA, 'Accept': 'application/json' };
+    if (env && env.LB_TOKEN) headers.Authorization = 'Token ' + env.LB_TOKEN;
+    const res = await fetch(target, { headers, signal: AbortSignal.timeout(25000) });
+    const type = res.headers.get('Content-Type') || '';
+    /* bot check page, overload or rate limit: not an answer worth keeping */
+    if ((res.status === 200 && !type.includes('json')) || res.status >= 500 || res.status === 429) {
+      throw new Error('upstream ' + res.status);
+    }
+    const body = res.status === 204 ? '' : await res.text();
+    const entry = { status: res.status, body, t: Date.now() };
+    if (res.status === 200 || res.status === 204) {
+      memo.set(target, entry);
+      if (memo.size > 200) memo.delete(memo.keys().next().value);
+      if (env && env.ART) {
+        const k = kvData(target);
+        const old = await env.ART.get(k, 'json').catch(() => null);
+        if (!old || entry.t - old.t > KV_EVERY) await env.ART.put(k, JSON.stringify(entry), { expirationTtl: 31 * DAY }).catch(() => {});
+      }
+    }
+    return entry;
+  })();
+  inflight.set(target, p);
+  p.finally(() => inflight.delete(target)).catch(() => {});
+  return p;
+}
 
 function reply(status, body, ttl, origin, state) {
   const h = cors(origin);

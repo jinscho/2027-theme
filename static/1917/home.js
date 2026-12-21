@@ -2,7 +2,9 @@
    1. Dates: "Today" / "Yesterday" by the visitor's own calendar day; older dates keep the
       text Hugo wrote (Micro.blog builds the page when you post, not when someone visits).
    2. Listening: what's playing and the last few plays, from ListenBrainz (through the
-      listening proxy when one is set). Hidden until there's something to show.
+      listening proxy when one is set). The last plays seen are kept in this browser
+      (localStorage "1917-home-listening", up to 7 days) and shown at once on the next
+      visit, then replaced when fresh data arrives. Hidden until there's something to show.
    3. Moving: the newest workout, from <activity API>/activity/latest (the Worker in extras/,
       which reads intervals.icu). Hidden if there's none or it can't be reached.
    Everything fetched goes in with textContent, never as HTML. */
@@ -24,9 +26,9 @@
     if (dayKey(d) === dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return 'Yesterday';
     return '';
   }
-  function getJSON(url) {
+  function getJSON(url, ms) {
     var ctl = window.AbortController ? new AbortController() : null;
-    var t = ctl && setTimeout(function () { ctl.abort(); }, 8000);
+    var t = ctl && setTimeout(function () { ctl.abort(); }, ms || 8000);
     return fetch(url, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
       clearTimeout(t);
       if (r.status === 204) return null;
@@ -91,9 +93,40 @@
       li.appendChild(art); li.appendChild(t); li.appendChild(tm);
       return li;
     };
+    var KEY = '1917-home-listening', KEEP = 7 * 86400;
+    var label = ls.querySelector('.np-now'), list = ls.querySelector('.plays');
+    var show = function (items) {
+      label.textContent = '';
+      list.textContent = '';
+      if (items[0][1] === 'now') {
+        var eq = el('span', 'eq');
+        eq.setAttribute('aria-hidden', 'true');
+        eq.appendChild(el('i')); eq.appendChild(el('i')); eq.appendChild(el('i'));
+        label.appendChild(eq);
+        label.appendChild(document.createTextNode(' Now playing'));
+      } else {
+        label.textContent = 'Recently played';
+      }
+      items.forEach(function (it) { list.appendChild(row(it[0], it[1])); });
+      ls.hidden = false;
+    };
+    /* last visit's plays first: "Now" becomes the time it was seen, since it may have ended */
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved && saved.u === u && Date.now() / 1000 - saved.t < KEEP && saved.items && saved.items.length) {
+        show(saved.items.map(function (it) { return [it[0], it[1] === 'now' ? saved.t : it[1]]; }));
+      }
+    } catch (e) { /* storage blocked or bad JSON: wait for the network */ }
+    var slim = function (m) {
+      var map = m.mbid_mapping || {};
+      return {
+        track_name: m.track_name, artist_name: m.artist_name, release_name: m.release_name,
+        mbid_mapping: map.caa_id ? { caa_id: map.caa_id, caa_release_mbid: map.caa_release_mbid } : undefined
+      };
+    };
     Promise.all([
-      getJSON(API + 'user/' + u + '/playing-now').catch(function () { return null; }),
-      getJSON(API + 'user/' + u + '/listens?count=6').catch(function () { return null; })
+      getJSON(API + 'user/' + u + '/playing-now', 20000).catch(function () { return null; }),
+      getJSON(API + 'user/' + u + '/listens?count=6', 20000).catch(function () { return null; })
     ]).then(function (r) {
       var now = r[0] && r[0].payload && r[0].payload.listens && r[0].payload.listens[0];
       var plays = (r[1] && r[1].payload && r[1].payload.listens) || [];
@@ -107,20 +140,14 @@
         items.push([m, l.listened_at]);
       });
       items = items.slice(0, 5);
-      if (!items.length) return;
-      var label = ls.querySelector('.np-now'), list = ls.querySelector('.plays');
-      label.textContent = '';
-      if (items[0][1] === 'now') {
-        var eq = el('span', 'eq');
-        eq.setAttribute('aria-hidden', 'true');
-        eq.appendChild(el('i')); eq.appendChild(el('i')); eq.appendChild(el('i'));
-        label.appendChild(eq);
-        label.appendChild(document.createTextNode(' Now playing'));
-      } else {
-        label.textContent = 'Recently played';
-      }
-      items.forEach(function (it) { list.appendChild(row(it[0], it[1])); });
-      ls.hidden = false;
+      if (!items.length) return; /* nothing new (or unreachable): keep what's shown */
+      show(items);
+      try {
+        localStorage.setItem(KEY, JSON.stringify({
+          u: u, t: Math.round(Date.now() / 1000),
+          items: items.map(function (it) { return [slim(it[0]), it[1]]; })
+        }));
+      } catch (e) { /* storage full or blocked */ }
     });
   }
 

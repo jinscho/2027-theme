@@ -3,6 +3,15 @@
 Versions follow plug-in convention: 1.0.1 for fixes, 1.1 for new features, 2.0 for big changes.
 Micro.blog offers an update when `version` in `plugin.json` goes up.
 
+## 1.0.3
+
+- Landing page Listening box shows your last plays right away on repeat visits (kept in the
+  visitor's browser for up to 7 days), then updates when fresh data arrives. It waits up to
+  20 seconds for ListenBrainz instead of 8 before giving up.
+- Listening Worker (`extras/listening-proxy.js`): keeps the last good ListenBrainz answers in
+  the optional KV store and serves them instantly while it refreshes in the background, so a
+  slow ListenBrainz no longer holds up your page. Redeploy the Worker to get this.
+
 ## 1.0.2
 
 - Added `screenshot.png` (the theme's preview image for the plug-in directory and README).
