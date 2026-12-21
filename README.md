@@ -1,5 +1,7 @@
 # 1917
 
+![1917 on a landing home page in dark mode](screenshot.png)
+
 A dot-grid notebook theme for [Micro.blog](https://micro.blog). Lavender paper with a 5 mm dot grid,
 navy ink, apricot accents, Bricolage Grotesque headlines and a Newsreader serif for reading.
 The name is a nod to Leuchtturm1917 dotted notebooks.
