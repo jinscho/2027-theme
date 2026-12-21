@@ -10,6 +10,9 @@
 {{- $cats = $cats | uniq -}}{{/* two category pages can share a title, e.g. "Film + TV" */}}
 <main id="main" class="wrap">
   <header class="page-head"><h1>Archive</h1></header>
+  {{- if not $posts }}
+  {{ partial "empty.html" "No posts yet." }}
+  {{- else }}
   <div class="archive-tools">
     <div>
       <form class="search" role="search" id="archive-search" action="{{ "archive/" | relURL }}" data-index="{{ "archive/index.json" | relURL }}">
@@ -47,6 +50,7 @@
     </section>
     {{ end }}
   </div>
+  {{- end }}
 </main>
 <script src="{{ "1917/archive.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
 {{ end }}

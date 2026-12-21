@@ -34,7 +34,8 @@
 <main id="main" class="home">
   <section class="home-intro" aria-labelledby="home-hi">
     <h1 id="home-hi">{{ $s.t1917_home_heading | default (printf "Hi, I'm %s" (index (split ($s.author.name | default $p.Site.Title) " ") 0)) }}</h1>
-    {{ with $s.t1917_home_intro }}<div class="home-intro-text">{{ . | markdownify }}</div>{{ end }}
+    {{ with $s.t1917_home_intro }}{{ $intro := . | markdownify | string }}<div class="home-intro-text">{{ if hasPrefix $intro "<" }}{{ $intro | safeHTML }}{{ else }}<p>{{ $intro | safeHTML }}</p>{{ end }}</div>{{ end }}
+    {{- if not $posts }}{{ partial "empty.html" "No posts yet." }}{{ end }}
     <p class="home-links"><a class="pill" href="{{ $blog }}">Read the blog →</a> {{ with $about }}<a class="pill" href="{{ . | relURL }}">More about me</a>{{ end }}</p>
   </section>
 

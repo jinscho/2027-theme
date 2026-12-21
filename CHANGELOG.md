@@ -3,7 +3,16 @@
 Versions follow plug-in convention: 1.0.1 for fixes, 1.1 for new features, 2.0 for big changes.
 Micro.blog offers an update when `version` in `plugin.json` goes up.
 
-## 1.0.0 (unreleased)
+## 1.0.1
+
+- A brand-new blog shows "No posts yet." on the home page (stream or landing), the Blog page
+  and the Archive, and "No photos yet." on Photos, instead of a blank page.
+- New setting **Header: hide your avatar** (off by default).
+- Fixed: headings inside posts on the home stream, Blog page and category pages were as big as
+  the post titles. They now match headings on the post page.
+- Fixed: a one-line landing page introduction showed in the sans font instead of the serif.
+
+## 1.0.0
 
 First public release, renamed from the Inscho.org theme (0.3.4).
 
