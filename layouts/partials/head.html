@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {{/* Pre-paint: apply a saved light/dark choice before first render, so the page never flashes. */}}
-<script>(function(){var r=document.documentElement;r.classList.add('js');try{var t=localStorage.getItem('inscho-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){var r=document.documentElement;r.classList.add('js');try{var t=localStorage.getItem('1917-theme')||localStorage.getItem('inscho-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);}catch(e){}})();</script>
 {{- $title := .Site.Title -}}
 {{- if .IsHome -}}{{- $title = .Site.Title -}}
 {{- else if .Title -}}{{- $title = printf "%s · %s" .Title .Site.Title -}}
@@ -28,13 +28,12 @@
 {{- else }}
 <meta name="twitter:card" content="summary">
 {{- end }}
-<link rel="stylesheet" href="{{ "inscho/site.css" | relURL }}?{{ .Site.Params.theme_seconds }}">
-{{- if and .Site.Params.listenbrainz_user .Site.Params.listening_proxy }}
+<link rel="stylesheet" href="{{ "1917/site.css" | relURL }}?{{ .Site.Params.theme_seconds }}">
+{{- if and .Site.Params.t1917_listenbrainz_user .Site.Params.t1917_listening_proxy }}
 {{/* listening.js reads data (CORS) and covers (no CORS) from the proxy: open both connections early */}}
-<link rel="preconnect" href="{{ strings.TrimSuffix "/" .Site.Params.listening_proxy }}" crossorigin>
-<link rel="preconnect" href="{{ strings.TrimSuffix "/" .Site.Params.listening_proxy }}">
+<link rel="preconnect" href="{{ strings.TrimSuffix "/" .Site.Params.t1917_listening_proxy }}" crossorigin>
+<link rel="preconnect" href="{{ strings.TrimSuffix "/" .Site.Params.t1917_listening_proxy }}">
 {{- end }}
-{{ partial "accent.html" . }}
 {{/* Micro.blog's own head: feeds, IndieAuth, webmention, Custom CSS, other plug-ins. */}}
 {{ partial "microblog_head.html" . }}
-<script src="{{ "inscho/theme.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
+<script src="{{ "1917/theme.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>

@@ -1,4 +1,4 @@
-/* Inscho.org theme: Archive page.
+/* 1917 theme: Archive page.
    1. Category and Year dropdowns filter the list together (every post is already on the page).
       ?category=Music&year=2017 preselects them, so old category links can point here.
    2. Search reads Micro.blog's /archive/index.json once, then matches titles and full text.

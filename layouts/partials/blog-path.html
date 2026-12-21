@@ -1,3 +1,3 @@
 {{/* The Blog page's address from the plug-in setting, always "/x/" shaped. Default /blog/. */}}
-{{- $p := .Site.Params.inscho_blog_path | default "/blog/" | strings.TrimSpace | strings.Trim "/" -}}
+{{- $p := trim (.Site.Params.t1917_blog_path | default "/blog/" | string) " \t\r\n/" -}}
 {{- return (printf "/%s/" (cond (eq $p "") "blog" $p)) -}}

@@ -1,4 +1,4 @@
-/* Inscho.org 2027 theme: replies, likes and reposts under a post.
+/* 1917 theme: replies, likes and reposts under a post.
    One list, each reply tagged with where it came from: Bluesky, Micro.blog, Fediverse or Web.
 
    Replies:  Micro.blog's conversation feed (JSON), which already gathers Micro.blog replies,
@@ -12,13 +12,15 @@
    No login, no API key, nothing secret in the page. Reply text is inserted as plain text only
    (never HTML). If every request fails, nothing is shown. */
 {
-  const AUTHOR_HANDLE = 'inscho.org';
   const permalink = (document.querySelector('link[rel="canonical"]') || {}).href || location.href.split('#')[0];
   const article = document.querySelector('article.h-entry');
   const ME = (article && article.dataset.author) || '';   /* Micro.blog username, from the template */
   const syn = [...document.querySelectorAll('.u-syndication')].find(a => /^at:\/\/|bsky\.app\/profile\//.test(a.getAttribute('href')));
   const href = syn ? syn.getAttribute('href') : '';
   const m = href.match(/^at:\/\/([^/]+)\/app\.bsky\.feed\.post\/([^/?#]+)/) || href.match(/bsky\.app\/profile\/([^/]+)\/post\/([^/?#]+)/);
+  /* the crosspost's author (a DID from at://, or a handle from a bsky.app link): their own
+     replies in the thread get the Author badge */
+  const OWNER = m ? m[1] : '';
   const bskyPage = m ? 'https://bsky.app/profile/' + m[1] + '/post/' + m[2] : '';
 
   const get = (url) => {
@@ -98,7 +100,7 @@
       items.push({
         id: r.post.uri, url: 'https://bsky.app/profile/' + a.handle + '/post/' + rkeyOf(r.post.uri),
         date: r.post.record.createdAt, name: a.displayName || a.handle, avatar: safeUrl(a.avatar),
-        mine: a.handle === AUTHOR_HANDLE, paras: r.post.record.text.split(/\n{2,}/).map(t => t.trim()).filter(Boolean),
+        mine: !!OWNER && (a.did === OWNER || a.handle === OWNER), paras: r.post.record.text.split(/\n{2,}/).map(t => t.trim()).filter(Boolean),
         source: 'Bluesky',
       });
     }

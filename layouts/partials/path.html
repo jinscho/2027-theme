@@ -1,0 +1,8 @@
+{{/* A page address from a plug-in setting, always shaped "/x/". Pass dict "value" (the setting)
+     and "default". Blank setting = the default; blank default too = "" (no link). Full URLs pass through. */}}
+{{- $v := trim (.value | default .default | default "" | string) " \t\r\n" -}}
+{{- if and $v (not (findRE `^https?://` $v 1)) -}}
+  {{- $v = strings.Trim $v "/" -}}
+  {{- $v = cond (eq $v "") "/" (printf "/%s/" $v) -}}
+{{- end -}}
+{{- return $v -}}

@@ -1,38 +1,51 @@
-/* Inscho.org listening proxy: a Cloudflare Worker that reads ListenBrainz for the theme.
+/* 1917 listening proxy: an optional Cloudflare Worker that reads ListenBrainz for the theme.
    Why: ListenBrainz's bot check sometimes answers browsers without CORS headers, so
-   direct reads from inscho.org fail at random. The Worker reads server-side and adds CORS.
+   direct reads from your blog can fail at random. The Worker reads server-side and adds CORS.
 
    Setup (Cloudflare dashboard, free plan):
-   1. Workers & Pages > Create > Worker ("Hello World"), name it e.g. inscho-listening, Deploy.
+   1. Workers & Pages > Create > Worker ("Hello World"), name it e.g. my-listening, Deploy.
    2. Edit code: replace everything with this file, Deploy.
-   3. Optional: Settings > Variables and Secrets > add Secret LB_TOKEN = your ListenBrainz
-      user token (listenbrainz.org/settings). Sent as "Authorization: Token ..." to ListenBrainz.
-   4. Copy the Worker URL (https://inscho-listening.<you>.workers.dev) into the theme's
-      plug-in setting "Listening proxy URL".
-
-   5. For cover art of plays ListenBrainz hasn't matched to MusicBrainz yet, the LB_TOKEN
-      secret from step 3 is needed (ListenBrainz's lookup endpoint requires a token).
-   6. Optional, for a cache that survives restarts: Storage & Databases > KV > Create a
-      namespace (e.g. inscho-art), then Worker > Settings > Bindings > Add > KV namespace,
+   3. Settings > Variables and Secrets, add two Text variables:
+        LB_USER          your ListenBrainz username
+        ALLOWED_ORIGINS  your blog's address(es), comma separated, e.g.
+                         https://example.com,https://www.example.com,https://you.micro.blog
+   4. Optional: add Secret LB_TOKEN = your ListenBrainz user token (listenbrainz.org/settings).
+      Sent as "Authorization: Token ..." to ListenBrainz. Needed for cover art of plays
+      ListenBrainz hasn't matched to MusicBrainz yet (its lookup endpoint requires a token).
+   5. Optional, for a cache that survives restarts: Storage & Databases > KV > Create a
+      namespace (e.g. my-art), then Worker > Settings > Bindings > Add > KV namespace,
       variable name ART. Without it the Worker still works, it just looks things up again
       more often.
+   6. Copy the Worker URL (https://my-listening.<you>.workers.dev) into the theme's
+      plug-in setting "Listening: proxy URL".
+   7. Optional: latest workout for the landing page, see README-activity.md.
 
    Only GET requests for one user's playing-now, listens and stats are passed through,
    plus /art (below), which serves small Cover Art Archive images, and /activity/latest
    (at the end of this file), the newest workout from intervals.icu for the home page. */
 
-const USER = 'jinscho';
-const ALLOWED_ORIGINS = ['https://inscho.org', 'https://www.inscho.org', 'https://jinscho-test.micro.blog'];
+/* set from the Worker's variables on each request (see setup step 3) */
+let USER = '';
+let ALLOWED_ORIGINS = [];
+let ROUTES = [];
+function configure(env) {
+  const user = String((env && env.LB_USER) || '').trim();
+  const origins = String((env && env.ALLOWED_ORIGINS) || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
+  if (user === USER && origins.join() === ALLOWED_ORIGINS.join()) return;
+  USER = user;
+  ALLOWED_ORIGINS = origins;
+  const u = USER.replace(/[^A-Za-z0-9_.-]/g, '');
+  ROUTES = u ? [
+    // [pattern, seconds to cache]
+    [new RegExp('^/1/user/' + u + '/playing-now$'), 20],
+    [new RegExp('^/1/user/' + u + '/listens$'), 60],
+    [new RegExp('^/1/stats/user/' + u + '/(artists|recordings|releases)$'), 3600],
+  ] : [];
+}
 const UPSTREAM = 'https://api.listenbrainz.org';
-const ROUTES = [
-  // [pattern, seconds to cache]
-  [new RegExp('^/1/user/' + USER + '/playing-now$'), 20],
-  [new RegExp('^/1/user/' + USER + '/listens$'), 60],
-  [new RegExp('^/1/stats/user/' + USER + '/(artists|recordings|releases)$'), 3600],
-];
 const ALLOWED_PARAMS = ['count', 'range', 'min_ts', 'max_ts', 'offset'];
 const CAA = 'https://coverartarchive.org';
-const UA = 'inscho.org-listening/1.0 (+https://inscho.org/listening/)';
+const UA = 'theme-1917-listening-proxy/1.0 (+https://github.com/jinscho/theme-1917)';
 const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const YEAR = 365 * 24 * 3600, DAY = 24 * 3600;
 
@@ -42,7 +55,7 @@ const memo = new Map();
 function cors(origin) {
   const ok = ALLOWED_ORIGINS.includes(origin);
   return {
-    'Access-Control-Allow-Origin': ok ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Origin': ok ? origin : (ALLOWED_ORIGINS[0] || 'null'),
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Vary': 'Origin',
   };
@@ -50,6 +63,7 @@ function cors(origin) {
 
 export default {
   async fetch(request, env, ctx) {
+    configure(env);
     const origin = request.headers.get('Origin') || '';
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (request.method !== 'GET') return new Response('Method not allowed', { status: 405, headers: cors(origin) });

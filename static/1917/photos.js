@@ -1,4 +1,4 @@
-/* Inscho.org theme: Photos year filter. Progressive enhancement: without JS every photo shows.
+/* 1917 theme: Photos year filter. Progressive enhancement: without JS every photo shows.
    ?year=2017 preselects a year. */
 {
   const sel = document.getElementById('photo-year');

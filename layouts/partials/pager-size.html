@@ -1,5 +1,5 @@
 {{/* Posts per page for the home stream and the Blog page (plug-in setting, default 10).
      Both use this, so the Blog page and /page/2/ always line up. (Hugo 0.128+ no longer
      lets templates read Micro.blog's own posts-per-page setting.) */}}
-{{- $n := int (.Site.Params.inscho_per_page | default 10) -}}
+{{- $n := int (.Site.Params.t1917_per_page | default 10) -}}
 {{- return (cond (gt $n 0) $n 10) -}}

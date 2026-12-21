@@ -1,12 +1,16 @@
 {{/* Landing page (home page 1). Pass dict "page" (the home page) and "posts" (all posts, newest first).
      Built when Micro.blog publishes: intro, recent writing, latest note, reading, photos.
-     Filled in the browser by home.js: Listening (ListenBrainz via the listening proxy),
-     Moving (newest workout via the proxy's /activity/latest) and Today/Yesterday dates.
+     Filled in the browser by home.js: Listening (ListenBrainz, through the listening proxy if set),
+     Moving (newest workout from the activity API's /activity/latest) and Today/Yesterday dates.
      A box with nothing to show stays hidden. */}}
 {{- $p := .page -}}{{- $posts := .posts -}}
 {{- $s := $p.Site.Params -}}
 {{- $blog := partial "blog-path.html" $p | relURL -}}
-{{- $api := strings.TrimSuffix "/" ($s.listening_proxy | default "") -}}
+{{- $api := strings.TrimSuffix "/" ($s.t1917_listening_proxy | default "") -}}
+{{- $activity := strings.TrimSuffix "/" ($s.t1917_activity_api | default "") -}}
+{{- $stats := partial "path.html" (dict "value" $s.t1917_listening_path "default" "/listening/") -}}
+{{- $shelf := partial "path.html" (dict "value" $s.t1917_reading_path "default" "") -}}
+{{- $about := partial "path.html" (dict "value" $s.t1917_about_path "default" "/about/") -}}
 {{- $articles := first 3 (where $posts "Title" "!=" "") -}}
 {{- /* latest note: newest untitled post with text and no photo, video or audio */ -}}
 {{- $note := false -}}
@@ -25,13 +29,13 @@
 {{- end -}}
 {{- /* Bookshelves (Micro.blog > Books). Shelf names come from the plug-in settings. */ -}}
 {{- $shelves := $p.Site.Data.bookshelves | default dict -}}
-{{- $reading := index $shelves ($s.inscho_reading_shelf | default "currentlyreading") | default slice -}}
-{{- $finished := slice -}}{{- with $s.inscho_finished_shelf }}{{ $finished = index $shelves . | default slice }}{{ end -}}
+{{- $reading := index $shelves ($s.t1917_reading_shelf | default "currentlyreading") | default slice -}}
+{{- $finished := slice -}}{{- with $s.t1917_finished_shelf }}{{ $finished = index $shelves . | default slice }}{{ end -}}
 <main id="main" class="home">
   <section class="home-intro" aria-labelledby="home-hi">
-    <h1 id="home-hi">{{ $s.inscho_home_heading | default (printf "Hi, I'm %s" (index (split ($s.author.name | default $p.Site.Title) " ") 0)) }}</h1>
-    {{ with $s.inscho_home_intro }}<div class="home-intro-text">{{ . | markdownify }}</div>{{ end }}
-    <p class="home-links"><a class="pill" href="{{ $blog }}">Read the blog →</a> <a class="pill" href="{{ "about/" | relURL }}">More about me</a></p>
+    <h1 id="home-hi">{{ $s.t1917_home_heading | default (printf "Hi, I'm %s" (index (split ($s.author.name | default $p.Site.Title) " ") 0)) }}</h1>
+    {{ with $s.t1917_home_intro }}<div class="home-intro-text">{{ . | markdownify }}</div>{{ end }}
+    <p class="home-links"><a class="pill" href="{{ $blog }}">Read the blog →</a> {{ with $about }}<a class="pill" href="{{ . | relURL }}">More about me</a>{{ end }}</p>
   </section>
 
   <div class="home-grid">
@@ -60,9 +64,9 @@
     </div>
 
     <div class="home-col">
-      {{- with $s.listenbrainz_user }}
+      {{- with $s.t1917_listenbrainz_user }}
       <section class="home-listening" id="home-listening" data-lb-user="{{ . }}"{{ with $api }} data-lb-api="{{ . }}"{{ end }} aria-labelledby="hk-listening" hidden>
-        <h2 class="home-k" id="hk-listening">Listening <a href="{{ "listening/" | relURL }}">Streaming stats →</a></h2>
+        <h2 class="home-k" id="hk-listening">Listening{{ with $stats }} <a href="{{ . | relURL }}">Streaming stats →</a>{{ end }}</h2>
         <div class="box">
           <p class="np-now"></p>
           <ul class="plays"></ul>
@@ -75,7 +79,7 @@
       {{- $cover := $b.cover_url | default ($b.cover | default ($b.image | default "")) -}}
       {{- if and (not $cover) $isbn }}{{ $cover = printf "https://covers.openlibrary.org/b/isbn/%s-M.jpg?default=false" $isbn }}{{ end }}
       <section aria-labelledby="hk-reading">
-        <h2 class="home-k" id="hk-reading">Reading <a href="{{ "reading/" | relURL }}">Bookshelf →</a></h2>
+        <h2 class="home-k" id="hk-reading">Reading{{ with $shelf }} <a href="{{ . | relURL }}">Bookshelf →</a>{{ end }}</h2>
         <div class="box book">
           {{- with $cover }}<a href="{{ $href }}" tabindex="-1" aria-hidden="true"><img src="{{ . }}" width="84" height="126" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>{{ end }}
           <div>
@@ -91,9 +95,9 @@
       {{- /* shelf names Micro.blog gave this blog, for the "shelf" plug-in settings */}}
       {{- $names := slice }}{{ range $k, $v := $shelves }}{{ $names = $names | append $k }}{{ end }}
       {{ printf "<!-- bookshelves: %s -->" (delimit $names ", ") | safeHTML }}
-      {{- with $api }}
+      {{- with $activity }}
       <section class="act" id="home-moving" data-api="{{ . }}" aria-labelledby="hk-moving" hidden>
-        <h2 class="home-k" id="hk-moving">Moving{{ with $s.strava_url }} <a href="{{ . }}">Strava →</a>{{ end }}</h2>
+        <h2 class="home-k" id="hk-moving">Moving{{ with $s.t1917_activity_link_url }} <a href="{{ . }}">{{ $s.t1917_activity_link_label | default "Profile" }} →</a>{{ end }}</h2>
         <div class="box">
           <h3 class="act-name"></h3>
           <time class="when"></time>
@@ -119,4 +123,4 @@
   {{- end }}
 
 </main>
-<script src="{{ "inscho/home.js" | relURL }}?{{ $s.theme_seconds }}" defer></script>
+<script src="{{ "1917/home.js" | relURL }}?{{ $s.theme_seconds }}" defer></script>

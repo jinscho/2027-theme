@@ -1,6 +1,6 @@
-/* Inscho.org theme: one stylesheet.
-   Tokens come from the 2026 year-end pages. The blue can be changed in the
-   plug-in settings; layouts/partials/accent.html overrides --blue after this file. */
+/* 1917 theme for Micro.blog: one stylesheet.
+   Base tokens and layout first; the Lab notebook layer (fonts, dot grid, ink colors,
+   light and dark) sits further down, scoped by data-style="lab-notebook" on <html>. */
 
 /* ---------- tokens ---------- */
 :root{
@@ -15,37 +15,6 @@
   --measure:40rem; --wide:62rem;
   color-scheme:light;
 }
-/* light palettes, picked in the plug-in settings (Light palette). baseof.html puts
-   data-palette on <html>; cream (above) is the default. These sit before the dark
-   rules so dark mode still wins. #0066cc passes AA on every bg and card. */
-:root[data-palette="cool-white"]{--bg:#f7f8fa; --card:#fff; --tint:#eceff3; --fg:#1a1c1f; --muted:#5e6570; --line:#dde1e7; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
-:root[data-palette="porcelain"]{--bg:#f4f4f2; --card:#fbfbfa; --tint:#e9e9e6; --fg:#1c1c1b; --muted:#62625e; --line:#dad9d4; --cell:rgba(30,30,25,.07); --shadow:0 1px 2px rgba(30,30,25,.05),0 8px 28px rgba(30,30,25,.07);}
-:root[data-palette="fog"]{--bg:#eef1f4; --card:#f9fafc; --tint:#e1e6ec; --fg:#1a1d21; --muted:#59626d; --line:#d2d9e1; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
-:root[data-palette="light-slate"]{--bg:#e7ebef; --card:#f5f7f9; --tint:#d8dee5; --fg:#171a1e; --muted:#535d69; --line:#c8d0d9; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
-:root[data-palette="blue-slate"]{--bg:#e9eef4; --card:#f7f9fc; --tint:#d9e1eb; --fg:#161a20; --muted:#515e6e; --line:#c5d0dd; --cell:rgba(20,30,45,.07); --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 28px rgba(20,30,45,.07);}
-/* dark: follows the system unless the visitor picked light with the toggle */
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#16191e; --card:#1c2026; --tint:#111419; --fg:#f2f3f5; --muted:#a0a7b2; --line:#2e343d;   /* deep slate */
-    --blue:#2a8cf0; --on-blue:#000;   /* 5.1:1 on bg, 4.8:1 on cards, 3.1:1 against body text */
-    --cell:rgba(255,255,255,.08); --shadow:none; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#16191e; --card:#1c2026; --tint:#111419; --fg:#f2f3f5; --muted:#a0a7b2; --line:#2e343d;   /* deep slate */
-  --blue:#2a8cf0; --on-blue:#000;   /* 5.1:1 on bg, 4.8:1 on cards, 3.1:1 against body text */
-  --cell:rgba(255,255,255,.08); --shadow:none; color-scheme:dark;
-}
-/* dark palettes, picked in the plug-in settings (Dark palette). baseof.html puts
-   data-dark on <html>; deep slate (above) is the default. Slate's blue (#2f8ff2)
-   is set in accent.html so a custom dark blue still wins. */
-@media (prefers-color-scheme:dark){
-  :root[data-dark="slate"]:not([data-theme="light"]){--bg:#1c2127; --card:#22272d; --tint:#161a1f; --fg:#f4f5f7; --muted:#a4abb5; --line:#363d47}
-  :root[data-dark="midnight"]:not([data-theme="light"]){--bg:#111a27; --card:#172131; --tint:#0c131d; --fg:#eef2f8; --muted:#9eabbe; --line:#273449}
-}
-:root[data-dark="slate"][data-theme="dark"]{--bg:#1c2127; --card:#22272d; --tint:#161a1f; --fg:#f4f5f7; --muted:#a4abb5; --line:#363d47}
-:root[data-dark="midnight"][data-theme="dark"]{--bg:#111a27; --card:#172131; --tint:#0c131d; --fg:#eef2f8; --muted:#9eabbe; --line:#273449}
-
 /* ---------- base ---------- */
 *{box-sizing:border-box}
 html{scroll-padding-top:5.5rem}
@@ -55,7 +24,7 @@ img{max-width:100%;height:auto}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:.18em}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
-b,strong{font-weight:500;color:var(--fg)}   /* carries over Jeffrey's Custom CSS rule */
+b,strong{font-weight:500;color:var(--fg)}
 h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:0}
 .wrap{max-width:var(--measure);margin:0 auto;padding:0 1.25rem}
 .skip{position:absolute;left:-999px;top:.5rem;background:var(--card);padding:.5rem 1rem;border-radius:999px;z-index:30}
@@ -214,7 +183,7 @@ label.label{display:block}
 .e-content img{cursor:zoom-in}
 .e-content a img{cursor:pointer}
 body #microblog_lightbox{background-color:#16191e}   /* solid deep slate (the dark background) in both modes, so the header and post don't show through */
-footer.site-foot p + p{margin-top:.4rem}
+footer.site-foot p + p,footer.site-foot .foot-text{margin-top:.4rem}
 
 /* ---------- replies (conversation) ---------- */
 .replies{margin-top:3rem}
@@ -355,13 +324,12 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 @media (max-width:36rem){.e-content .lb .lb-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:30rem){.lb-range{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:.5rem}.lb-range button,.lb-range a.lb-year{padding:.5rem .85rem;font-size:.9rem}.e-content .lb .rows{padding:.25rem 1rem}.lb .rows li{gap:.75rem}}
 
-/* ---------- Lab notebook style (plug-in setting "Style": lab-notebook) ----------
-   Inspired by Nieman Lab's Predictions 2027 pages and a Leuchtturm 1917 dotted notebook:
+/* ---------- Lab notebook layer ----------
+   The 1917 look, after a Leuchtturm1917 dotted notebook and Nieman Lab's Predictions pages:
    lavender paper with a 5 mm dot grid, navy ink, apricot accents, heavy grotesk headlines,
    Newsreader serif for reading, mono dates, apricot underlines on links in posts.
-   baseof.html puts data-style on <html>. These rules come after the palette rules,
-   so the style wins over the Light/Dark palette and blue settings.
-   Fonts are self-hosted (SIL OFL, licenses in fonts/) and only download when this style is on. */
+   baseof.html always puts data-style="lab-notebook" on <html>; these rules override the base above.
+   Fonts are self-hosted (SIL OFL, licenses in fonts/). */
 @font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/newsreader-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:"Newsreader";font-style:italic;font-weight:200 800;font-display:swap;src:url(fonts/newsreader-latin-wght-italic.woff2) format("woff2")}
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2")}
@@ -425,7 +393,7 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 :root[data-style="lab-notebook"] .search input,:root[data-style="lab-notebook"] .select select{font-family:var(--serif);font-size:1.08rem}
 /* below the post: mono labels (thanks note, Now playing, footer) */
 :root[data-style="lab-notebook"] .thanks{font:1.15rem/1.5 var(--serif);color:var(--fg)}
-:root[data-style="lab-notebook"] .thanks .k,:root[data-style="lab-notebook"] footer.site-foot p:first-child{display:block;font:600 .75rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin-bottom:.6rem}
+:root[data-style="lab-notebook"] .thanks .k,:root[data-style="lab-notebook"] footer.site-foot > p:first-child{display:block;font:600 .75rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin-bottom:.6rem}
 :root[data-style="lab-notebook"] .thanks a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em}
 :root[data-style="lab-notebook"] .np-track{font:800 1.2rem/1.15 var(--display);letter-spacing:-.025em}
 :root[data-style="lab-notebook"] .np-by{font:.78rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}

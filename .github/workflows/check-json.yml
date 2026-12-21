@@ -1,0 +1,14 @@
+# Micro.blog stops offering updates if plugin.json can't be parsed, so check it on every push.
+name: Check plug-in JSON
+on: [push, pull_request]
+jobs:
+  json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: plugin.json and config.json parse
+        run: |
+          python3 -m json.tool plugin.json > /dev/null
+          python3 -m json.tool config.json > /dev/null
+      - name: version is set
+        run: python3 -c "import json,sys; v=json.load(open('plugin.json')).get('version',''); sys.exit(0 if v else 'plugin.json has no version')"

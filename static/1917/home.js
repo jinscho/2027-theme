@@ -1,10 +1,10 @@
-/* Inscho.org 2027 theme: the landing page's live parts.
+/* 1917 theme: the landing page's live parts.
    1. Dates: "Today" / "Yesterday" by the visitor's own calendar day; older dates keep the
       text Hugo wrote (Micro.blog builds the page when you post, not when someone visits).
    2. Listening: what's playing and the last few plays, from ListenBrainz (through the
       listening proxy when one is set). Hidden until there's something to show.
-   3. Moving: the newest workout, from the proxy's /activity/latest (COROS via intervals.icu).
-      Hidden if there's none or the proxy can't be reached.
+   3. Moving: the newest workout, from <activity API>/activity/latest (the Worker in extras/,
+      which reads intervals.icu). Hidden if there's none or it can't be reached.
    Everything fetched goes in with textContent, never as HTML. */
 (function () {
   var home = document.querySelector('main.home');

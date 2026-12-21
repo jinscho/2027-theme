@@ -8,12 +8,24 @@
     </header>
     <div class="e-content">{{ .Content }}</div>
     {{ partial "syndication.html" . }}
-    <aside class="thanks"><p><span class="k">Thanks for reading.</span> If you’d like to share your thoughts you can
-      {{- if templates.Exists "partials/reply-by-email.html" }} {{ partial "reply-by-email.html" . }} or{{ end }} hit me up on <a href="https://bsky.app/profile/inscho.org">Bluesky</a>.</p></aside>
+    {{- /* Closing note from the plug-in settings ("Post note heading" + "Post note").
+         {email} in the note becomes Micro.blog's reply-by-email link, when the blog has it on. */}}
+    {{- $note := .Site.Params.t1917_post_note | default "" | markdownify | string -}}
+    {{- $mail := "" }}{{ if templates.Exists "partials/reply-by-email.html" }}{{ $mail = trim (partial "reply-by-email.html" . | string) " \t\r\n" }}{{ end -}}
+    {{- $note = replace $note "{email}" $mail -}}
+    {{- $note = trim $note " \t\r\n" -}}
+    {{- if and $note (not (hasPrefix $note "<p>")) }}{{ $note = printf "<p>%s</p>" $note }}{{ end -}}
+    {{- with .Site.Params.t1917_post_note_heading -}}
+      {{- $k := printf "<span class=\"k\">%s</span>" (. | htmlEscape) -}}
+      {{- $note = cond (ne $note "") (replaceRE `^<p>` (printf "<p>%s " $k) $note) (printf "<p>%s</p>" $k) -}}
+    {{- end }}
+    {{- with $note }}
+    <aside class="thanks">{{ . | safeHTML }}</aside>
+    {{- end }}
     {{/* replies.js adds the Replies section here (Micro.blog, Bluesky, Fediverse, Web).
          Do not also load Micro.blog's conversation.js: replies would show twice. */}}
     {{ partial "author-card.html" . }}
   </article>
 </main>
-<script src="{{ "inscho/replies.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
+<script src="{{ "1917/replies.js" | relURL }}?{{ .Site.Params.theme_seconds }}" defer></script>
 {{ end }}
