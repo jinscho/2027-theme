@@ -236,6 +236,14 @@ a.src:hover{text-decoration:none;color:var(--blue)}
 .src.me{background:var(--blue);color:var(--on-blue)}
 .replies .likes{margin:-.5rem 0 1.75rem}
 
+/* reply box, when Micro.blog's "Add reply text box on post page" is on (replies.js) */
+.reply-box h3{margin:3rem 0 1rem;font-size:1.25rem}
+.reply-as{display:block;margin:0 0 .75rem;color:var(--muted);overflow-wrap:anywhere}
+.reply-ways{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
+.reply-box .pill{min-height:44px;display:inline-flex;align-items:center}
+.reply-box button{font:inherit;font-size:.95rem;cursor:pointer}
+.reply-box textarea{display:block;width:100%;min-height:9rem;margin:0 0 1rem;padding:.8rem 1rem;font:1.15rem/1.5 var(--serif,var(--sans));color:var(--fg);background:var(--card);border:1px solid var(--muted);border-radius:4px;resize:vertical}
+
 /* ---------- real content (added in the theme build) ---------- */
 .e-content img{border-radius:14px}
 /* one size rule for every post photo, whether or not the editor wrote width/height:

@@ -22,8 +22,9 @@
     {{- with $note }}
     <aside class="thanks">{{ . | safeHTML }}</aside>
     {{- end }}
-    {{/* replies.js adds the Replies section here (Micro.blog, Bluesky, Fediverse, Web).
-         Do not also load Micro.blog's conversation.js: replies would show twice. */}}
+    {{/* replies.js adds the Replies section here (Micro.blog, Bluesky, Fediverse, Web), and
+         Micro.blog's reply box when the blog has it on.
+         Do not also load Micro.blog's conversation.js: both would show twice. */}}
     {{ partial "author-card.html" . }}
   </article>
 </main>

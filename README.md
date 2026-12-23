@@ -12,6 +12,7 @@ Docs, a showcase and release notes live at **[1917.micro.blog](https://1917.micr
 - Archive page with search and Category + Year filters
 - Photos page: a square grid with a Year filter
 - Replies, likes and reposts under each post, from Micro.blog, Bluesky and the fediverse
+- Optional reply box under each post, using Micro.blog's own sign-in
 - Optional landing home page: intro, recent writing, latest note, current book, recent photos
 - Optional extras: what you're listening to (ListenBrainz) and your latest workout (intervals.icu)
 - No build step, no tracking, no third-party scripts. Fonts are self-hosted.
@@ -67,6 +68,13 @@ before the colon in their label.
 | Listening: year links | blank | Extra links on the listening page: `2026 = /2026-in-music/, 2025 = /2025-in-music/`. |
 | Moving: activity API URL | blank (off) | Your Worker with intervals.icu set up (see `extras/README-activity.md`). Shows your latest workout on the landing page. |
 | Moving: link label / URL | blank (no link) | A profile link next to Moving, e.g. Strava. |
+
+## Replies
+
+1917 always shows a post's replies, whether or not **Design → Include conversation on post page**
+is checked. To let readers reply from your blog, check **Design → Add reply text box on post page**.
+Readers sign in with Micro.blog, Mastodon or Bluesky on micro.blog, then come back to write.
+The box only appears on posts that are in the Micro.blog timeline.
 
 ## Privacy
 
