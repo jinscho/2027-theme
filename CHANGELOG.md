@@ -3,6 +3,12 @@
 Versions follow plug-in convention: 1.0.1 for fixes, 1.1 for new features, 2.0 for big changes.
 Micro.blog offers an update when `version` in `plugin.json` goes up.
 
+## 1.1.0
+
+- New: Micro.blog's reply box. Turn on **Design → Add reply text box on post page** and readers can
+  sign in with Micro.blog, Mastodon or Bluesky and reply under a post, including posts with no
+  replies yet. Nothing changes when the checkbox is off.
+
 ## 1.0.3
 
 - Landing page Listening box shows your last plays right away on repeat visits (kept in the
